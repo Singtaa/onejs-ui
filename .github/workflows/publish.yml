@@ -51,6 +51,14 @@ jobs:
           ref: main
           path: onejs-react
 
+      # onejs-react links its element code, the onejs-elements package, with
+      # "file:../onejs-elements" in the same layout (since onejs-react 0.4.7).
+      - uses: actions/checkout@v4
+        with:
+          repository: Singtaa/onejs-elements
+          ref: main
+          path: onejs-elements
+
       - uses: actions/checkout@v4
         with:
           repository: Singtaa/unity-types
@@ -85,6 +93,11 @@ jobs:
             exit 1
           fi
           echo "Publishing $pkg_version"
+
+      # A file: link resolves the linked package's own imports from its real
+      # folder, so onejs-elements needs its dependencies installed beside it.
+      - run: npm ci
+        working-directory: onejs-elements
 
       # onejs-react is compiled from source as part of this typecheck, so it
       # needs its own dependencies present: tsc resolves an import inside it
