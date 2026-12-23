@@ -101,10 +101,6 @@
     background-color: var(--ojs-danger-active);
 }
 
-.selected {
-    background-color: var(--ojs-selected);
-}
-
 .bare {
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
@@ -133,8 +129,9 @@
     border-width: 0;
 }
 
-.round {
-    border-radius: 999px;
+.selected,
+.host:hover > .selected {
+    background-color: var(--ojs-selected);
 }
 
 .common { border-color: var(--ojs-common); }

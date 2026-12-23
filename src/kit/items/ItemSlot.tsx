@@ -82,7 +82,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
                 <Icon name={empty} size={side * 0.5} tone="muted" style={{ opacity: 0.6 }} />
             ) : null}
             {has && item.count !== undefined && item.count > 1 ? <Say as="count" style={{ position: "absolute", right: side * 0.1, bottom: side * 0.06 }}>{item.count}</Say> : null}
-            {fresh && has ? <View pickingMode="Ignore" style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16 }}><Art name="badge" /></View> : null}
+            {fresh && has ? <View pickingMode="Ignore" style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16 }}><Art name="badge" round={8} /></View> : null}
             {selected ? <Art name="slotSelected" /> : null}
         </Press>
     )

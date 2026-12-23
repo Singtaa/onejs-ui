@@ -37,8 +37,8 @@ export function ActionSlot({ name, picture, icon, keyName, cooldown, charges, ac
     const hide = () => screen.hideTip(ref.current)
     const show = () => { if (tip) screen.showTip(ref.current, tip) }
     return (
-        <Press ref={ref} art="slot" disabled={disabled} onClick={cooling ? undefined : onClick} onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide} style={{ width: side, height: side, ...style }}>
-            {picture === undefined && icon ? <Icon name={icon} size={side * 0.55} tone="onInset" /> : <ItemPicture item={{ name, picture }} size={side * 0.82} style={disabled ? { opacity: 0.4 } : undefined} />}
+        <Press ref={ref} art="slot" disabled={disabled} onClick={cooling ? undefined : onClick} onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide} style={{ width: side, height: side, marginLeft: metrics.slotGap / 2, marginRight: metrics.slotGap / 2, ...style }}>
+            {picture === undefined && icon ? <Icon name={icon} size={side * 0.55} tone={disabled ? "muted" : "onInset"} /> : <ItemPicture item={{ name, picture }} size={side * 0.82} style={disabled ? { opacity: 0.4 } : undefined} />}
             {cooling && cooldown ? <CooldownShade time={cooldown} size={side} /> : null}
             {active ? <Art name="slotSelected" /> : null}
             {charges === undefined ? null : <Say as="count" style={{ position: "absolute", right: side * 0.1, bottom: side * 0.06 }}>{charges}</Say>}

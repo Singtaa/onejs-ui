@@ -49,4 +49,4 @@ export function ItemTooltip({ item, hint, width = 300 }: ItemTooltipProps) {
     )
 }
 
-const signed = (n: number) => n > 0 ? `+${n}` : `\u2212${-n}`
+const signed = (n: number) => n > 0 ? `+${n}` : String(n)

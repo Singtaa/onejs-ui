@@ -50,6 +50,8 @@ export function GameScreen({ fit = false, style, children }: GameScreenProps) {
         const bound = box.current?.layout
         if (!bound) return
         const { width, height } = bound
+        // Not a number until the first layout.
+        if (!(width > 0 && height > 0)) return
         setSize((now) => now.width === width && now.height === height ? now : { width, height })
     }, [])
     useLayoutEffect(measure, [measure])

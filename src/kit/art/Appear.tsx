@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react"
 import { View, type ViewProps } from "onejs-react"
 import { entranceAt } from "./motion"
+import { moveElement } from "./move"
 import type { Entrance } from "./types"
 
 export interface AppearProps extends ViewProps {
@@ -19,13 +20,8 @@ export function Appear({ ref, from, children, style, ...rest }: AppearProps) {
         let frame = 0
         let start = 0
         const show = (t: number) => {
-            const target = box.current?.style
-            if (!target) return
             const now = entranceAt(entrance.current, t)
-            target.opacity = now.opacity
-            target.scale = now.scale
-            target.translate = [now.x, now.y]
-            target.rotate = now.rotate
+            moveElement(box.current, { ...now, rotate: entrance.current.rotate === undefined ? undefined : now.rotate })
         }
         const step = (time: number) => {
             if (start === 0) start = time

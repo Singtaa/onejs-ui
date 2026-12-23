@@ -1,8 +1,9 @@
 import { useRef, type ReactNode } from "react"
 import { View, type ViewStyle } from "onejs-react"
-import { Appear, Art, Ornaments, padOf, useArt } from "../art"
+import { Appear, Art, moveElement, Ornaments, padOf, useArt } from "../art"
 import { Icon } from "../icons"
 import { usePointerDrag } from "../drag"
+import { useScreen } from "../screen"
 import { Press } from "./Press"
 import { Say } from "./Say"
 
@@ -24,13 +25,14 @@ export interface WindowProps {
 export function Window({ title, onClose, draggable = false, footer, width, height, style, children }: WindowProps) {
     const art = useArt()
     const { metrics, motion } = art
+    const { scale } = useScreen()
     const box = useRef<any>(null)
     const moved = useRef({ x: 0, y: 0 })
     const bar = useRef<any>(null)
     const drag = usePointerDrag(bar, {
         onMove: (dx, dy) => {
-            moved.current = { x: moved.current.x + dx, y: moved.current.y + dy }
-            if (box.current) box.current.style.translate = [moved.current.x, moved.current.y]
+            moved.current = { x: moved.current.x + dx / scale, y: moved.current.y + dy / scale }
+            moveElement(box.current, moved.current)
         },
     })
     const [closeTop, closeRight] = metrics.closeAt

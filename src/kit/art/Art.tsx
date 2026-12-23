@@ -13,11 +13,11 @@ const FLAT: Partial<Record<PieceName, string>> = {
     buttonPrimary: styles.primary, buttonDanger: styles.danger, close: styles.bare, row: styles.bare, crest: styles.bare,
     slot: styles.inset, slotCommon: cx(styles.inset, styles.common), slotUncommon: cx(styles.inset, styles.uncommon),
     slotRare: cx(styles.inset, styles.rare), slotEpic: cx(styles.inset, styles.epic), slotLegendary: cx(styles.inset, styles.legendary),
-    slotSelected: styles.outline, barFrame: styles.frame, barFill: styles.fill, railFill: cx(styles.selected, styles.round),
-    radio: styles.round, radioOn: cx(styles.selected, styles.round), checkboxOn: styles.selected,
-    switch: cx(styles.inset, styles.round), switchOn: cx(styles.selected, styles.round),
-    knob: cx(styles.fill, styles.round), rail: cx(styles.inset, styles.round), thumb: cx(styles.fill, styles.round),
-    scrollRail: cx(styles.inset, styles.round), scrollThumb: styles.round, badge: cx(styles.danger, styles.round),
+    slotSelected: styles.outline, barFrame: styles.frame, barFill: styles.fill, railFill: styles.selected,
+    radio: styles.inset, radioOn: styles.selected, checkboxOn: styles.selected,
+    switch: styles.inset, switchOn: styles.selected,
+    knob: styles.fill, rail: styles.inset, thumb: styles.fill,
+    scrollRail: styles.inset, badge: styles.danger,
 }
 
 export interface ArtProps {
@@ -27,6 +27,8 @@ export interface ArtProps {
     disabled?: boolean
     /** Multiplies the picture's colour, for one grey picture in many colours. */
     tint?: string
+    /** Corner radius when it is drawn flat, for round and pill shaped parts. */
+    round?: number
     /** Added to every layer. */
     style?: ViewStyle
 }
@@ -36,7 +38,7 @@ export interface ArtProps {
  * it. Put it first inside an element with `HOST_CLASS` and it follows that
  * element's hover, press and focus on its own, without a render.
  */
-export function Art({ name, on = false, disabled = false, tint, style }: ArtProps) {
+export function Art({ name, on = false, disabled = false, tint, round, style }: ArtProps) {
     const art = useArt()
     const piece = art.piece(name)
     if (piece === undefined) {
@@ -44,7 +46,7 @@ export function Art({ name, on = false, disabled = false, tint, style }: ArtProp
             <View
                 pickingMode="Ignore"
                 className={cx(styles.layer, styles.flat, FLAT[name], on ? styles.selected : undefined)}
-                style={{ ...(disabled ? { opacity: 0.5 } : null), ...(tint ? { backgroundColor: tint } : null), ...style }}
+                style={{ ...(disabled ? { opacity: 0.5 } : null), ...(tint ? { backgroundColor: tint } : null), ...(round === undefined ? null : { borderRadius: round }), ...style }}
             />
         )
     }

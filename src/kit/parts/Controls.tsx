@@ -36,8 +36,8 @@ export function Toggle({ value, onChange, label, disabled, style }: CheckProps) 
     const { metrics: { switchWidth: width, switchHeight: height } } = useArt()
     return (
         <Labelled label={label} disabled={disabled} onClick={() => onChange?.(!value)} style={style}>
-            <Press art={value ? "switchOn" : "switch"} still disabled={disabled} ringRadius={height / 2} onClick={() => onChange?.(!value)} style={{ width, height }}>
-                <View pickingMode="Ignore" className={styles.knob} style={{ width: height - 8, height: height - 8, left: value ? width - height + 4 : 4, top: 4 }}><Art name="knob" /></View>
+            <Press art={value ? "switchOn" : "switch"} still disabled={disabled} round={height / 2} onClick={() => onChange?.(!value)} style={{ width, height }}>
+                <View pickingMode="Ignore" className={styles.knob} style={{ width: height - 8, height: height - 8, left: value ? width - height + 4 : 4, top: 4 }}><Art name="knob" round={height / 2 - 4} /></View>
             </Press>
         </Labelled>
     )
@@ -59,8 +59,8 @@ export function Pick<T extends string>({ value, options, onChange, row = false, 
         <View style={{ flexDirection: row ? "row" : "column", ...style }}>
             {options.map((option, i) => (
                 <Labelled key={option.value} label={option.label} disabled={option.disabled} onClick={() => onChange(option.value)} style={i === 0 ? undefined : row ? { marginLeft: 24 } : { marginTop: 10 }}>
-                    <Press art={option.value === value ? "radioOn" : "radio"} disabled={option.disabled} ringRadius={side / 2} onClick={() => onChange(option.value)} style={{ width: side, height: side }}>
-                        {option.value === value && !art.has("radioOn") ? <View pickingMode="Ignore" style={{ width: side * 0.36, height: side * 0.36 }}><Art name="knob" /></View> : null}
+                    <Press art={option.value === value ? "radioOn" : "radio"} disabled={option.disabled} round={side / 2} onClick={() => onChange(option.value)} style={{ width: side, height: side }}>
+                        {option.value === value && !art.has("radioOn") ? <View pickingMode="Ignore" style={{ width: side * 0.36, height: side * 0.36 }}><Art name="knob" round={side * 0.18} /></View> : null}
                     </Press>
                 </Labelled>
             ))}
@@ -70,7 +70,7 @@ export function Pick<T extends string>({ value, options, onChange, row = false, 
 
 function Labelled({ label, disabled, onClick, style, children }: { label?: string; disabled?: boolean; onClick: () => void; style?: ViewStyle; children: ReactNode }) {
     return (
-        <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", ...style }}>
+        <View style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, ...(label ? { alignSelf: "flex-start" } : null), ...style }}>
             {children}
             {label ? <View onClick={disabled ? undefined : (_e: PointerEventData) => onClick()} style={{ paddingLeft: 12, paddingTop: 4, paddingBottom: 4 }}><Say tone={disabled ? "muted" : undefined}>{label}</Say></View> : null}
         </View>
@@ -117,10 +117,10 @@ export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled 
             style={{ width, height: Math.max(thumb, 28), justifyContent: "center", flexShrink: 0, opacity: disabled ? 0.5 : 1, ...style }}
         >
             <View pickingMode="Ignore" style={{ height: rail }}>
-                <Art name="rail" />
-                <View pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: thumb / 2 + run * part }}><Art name="railFill" /></View>
+                <Art name="rail" round={rail / 2} />
+                <View pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: thumb / 2 + run * part }}><Art name="railFill" round={rail / 2} /></View>
             </View>
-            <View pickingMode="Ignore" style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" /></View>
+            <View pickingMode="Ignore" style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" round={thumb / 2} /></View>
             <FocusRing />
         </View>
     )

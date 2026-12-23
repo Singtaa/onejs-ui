@@ -15,7 +15,8 @@ export interface PressProps extends Omit<ViewProps, "ref" | "onClick"> {
     onClick?: (e: PointerEventData) => void
     /** Hold still when hovered or pressed: for a part inside a row or a frame. */
     still?: boolean
-    ringRadius?: number
+    /** Corner radius of the ring, and of the part itself when it is drawn flat. */
+    round?: number
     children?: ReactNode
 }
 
@@ -24,7 +25,7 @@ export interface PressProps extends Omit<ViewProps, "ref" | "onClick"> {
  * mouse, touch, Enter, Space and gamepad South, and shows the focus ring.
  */
 export function Press({
-    ref, art: name, selected = false, disabled = false, onClick, still = false, ringRadius,
+    ref, art: name, selected = false, disabled = false, onClick, still = false, round,
     className, style, children, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onKeyDown, onNavigationSubmit, ...rest
 }: PressProps) {
     const { motion } = useArt()
@@ -48,9 +49,9 @@ export function Press({
             onNavigationSubmit={(e: NavigationEventData) => { keys.onNavigationSubmit(e); onNavigationSubmit?.(e) }}
             {...rest}
         >
-            <Art name={name} on={selected} disabled={disabled} />
+            <Art name={name} on={selected} disabled={disabled} round={round} />
             {children}
-            <FocusRing radius={ringRadius} />
+            <FocusRing radius={round === undefined ? undefined : round + 4} />
         </View>
     )
 }

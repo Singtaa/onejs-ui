@@ -5,6 +5,7 @@
     font-size: 18px;
     -unity-text-align: middle-left;
 }
+.label { font-size: 18px; }
 .title { font-size: 26px; color: var(--ojs-on-title); }
 .head { font-size: 22px; }
 .name { font-size: 20px; }

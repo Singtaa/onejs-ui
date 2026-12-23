@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { View } from "onejs-react"
-import { useArt } from "../art"
+import { moveElement, useArt } from "../art"
 import { hitTest, OnTop, useScreen, type Box } from "../screen"
 import { ItemPicture } from "./ItemPicture"
 import type { ItemLook } from "./types"
@@ -40,7 +40,7 @@ export function ItemDrag({ onMove, onDropOutside, children }: ItemDragProps) {
     const put = useCallback((x: number, y: number) => {
         const spot = screen.toUnits({ x, y, width: 0, height: 0 })
         at.current = { x: spot.x - size / 2, y: spot.y - size / 2 }
-        if (ghost.current) ghost.current.style.translate = [at.current.x, at.current.y]
+        moveElement(ghost.current, at.current)
     }, [screen, size])
 
     const drag = useMemo<ItemDragContext>(() => ({

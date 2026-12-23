@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ScrollView, View, type ViewStyle } from "onejs-react"
-import { Art, HOST_CLASS, useArt } from "../art"
+import { Art, HOST_CLASS, moveElement, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { useScreen } from "../screen"
 import { thumbOf } from "./thumb"
@@ -35,7 +35,7 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
             if (offset !== last) {
                 last = offset
                 const now = thumbOf(offset, live.current.view, live.current.content)
-                if (now && thumb.current) thumb.current.style.translate = [0, now.at]
+                if (now) moveElement(thumb.current, { y: now.at })
             }
             frame = requestAnimationFrame(follow)
         }
@@ -65,8 +65,8 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
             </ScrollView>
             {bar === null ? null : (
                 <View style={{ width: metrics.scroll, marginLeft: gap, flexShrink: 0 }}>
-                    <Art name="scrollRail" />
-                    <View ref={thumb} className={HOST_CLASS} {...drag} style={{ position: "absolute", left: 0, right: 0, top: 0, height: bar.length }}><Art name="scrollThumb" /></View>
+                    <Art name="scrollRail" round={metrics.scroll / 2} />
+                    <View ref={thumb} className={HOST_CLASS} {...drag} style={{ position: "absolute", left: 0, right: 0, top: 0, height: bar.length }}><Art name="scrollThumb" round={metrics.scroll / 2} /></View>
                 </View>
             )}
         </View>

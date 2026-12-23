@@ -24,13 +24,17 @@ if (!out) {
     process.exit(2)
 }
 
-const FROM_CONTAINER = /[\\/]foundation[\\/](focus|overlay|menu)$|[\\/]applyTheme$/
+const FROM_CONTAINER = /[\\/]foundation[\\/](focus|overlay|menu)$/
+
+// A cart's theme lasts as long as its page, so there is nothing to remove.
+const APPLY_THEME = `export { applyTheme } from "onejs-ui"\nexport const removeTheme = () => {}`
 
 const cartImports = {
     name: "cart-imports",
-    setup({ onResolve }) {
+    setup({ onLoad, onResolve }) {
         onResolve({ filter: /^onejs-react$/ }, () => ({ path: "oj", external: true }))
-        onResolve({ filter: /^react(\/jsx-runtime)?$/ }, ({ path }) => ({ path, external: true }))
+        onResolve({ filter: /^(onejs-ui|react|react\/jsx-runtime)$/ }, ({ path }) => ({ path, external: true }))
+        onLoad({ filter: /[\\/]applyTheme\.ts$/ }, () => ({ contents: APPLY_THEME, loader: "js" }))
         onResolve({ filter: /^\./ }, ({ path, resolveDir }) =>
             FROM_CONTAINER.test(resolve(resolveDir, path)) || /foundation\/focus\/focusVisible$/.test(path)
                 ? { path: "onejs-ui", external: true }
