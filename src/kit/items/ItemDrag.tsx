@@ -1,0 +1,79 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { View } from "onejs-react"
+import { useArt } from "../art"
+import { hitTest, OnTop, useScreen, type Box } from "../screen"
+import { ItemPicture } from "./ItemPicture"
+import type { ItemLook } from "./types"
+
+export interface ItemDragContext {
+    register: (place: string, ref: { current: any }) => () => void
+    start: (place: string, item: ItemLook, x: number, y: number) => void
+    move: (x: number, y: number) => void
+    end: (x: number, y: number) => void
+    cancel: () => void
+    from: string | null
+}
+
+const DragContext = createContext<ItemDragContext | null>(null)
+export const useItemDrag = () => useContext(DragContext)
+
+export interface ItemDragProps {
+    /** A slot's item was dropped on another slot. The names are the slots' `place`. */
+    onMove: (from: string, to: string) => void
+    /** Dropped where there is no slot. */
+    onDropOutside?: (from: string) => void
+    children?: ReactNode
+}
+
+/** Lets items be dragged between the `ItemSlot`s inside it that have a `place`. */
+export function ItemDrag({ onMove, onDropOutside, children }: ItemDragProps) {
+    const screen = useScreen()
+    const { metrics } = useArt()
+    const slots = useRef(new Map<string, { current: any }>())
+    const ghost = useRef<any>(null)
+    const at = useRef({ x: 0, y: 0 })
+    const [held, setHeld] = useState<{ place: string; item: ItemLook } | null>(null)
+    const live = useRef({ onMove, onDropOutside, held })
+    useEffect(() => { live.current = { onMove, onDropOutside, held } })
+
+    const size = metrics.slot
+    const put = useCallback((x: number, y: number) => {
+        const spot = screen.toUnits({ x, y, width: 0, height: 0 })
+        at.current = { x: spot.x - size / 2, y: spot.y - size / 2 }
+        if (ghost.current) ghost.current.style.translate = [at.current.x, at.current.y]
+    }, [screen, size])
+
+    const drag = useMemo<ItemDragContext>(() => ({
+        from: held?.place ?? null,
+        register: (place, ref) => {
+            slots.current.set(place, ref)
+            return () => { if (slots.current.get(place) === ref) slots.current.delete(place) }
+        },
+        start: (place, item, x, y) => { put(x, y); setHeld({ place, item }) },
+        move: put,
+        cancel: () => setHeld(null),
+        end: (x, y) => {
+            const now = live.current
+            setHeld(null)
+            if (now.held === null) return
+            const boxes: [string, Box][] = []
+            for (const [place, ref] of slots.current) if (ref.current?.worldBound) boxes.push([place, ref.current.worldBound])
+            const to = hitTest(boxes, x, y)
+            if (to === null) now.onDropOutside?.(now.held.place)
+            else if (to !== now.held.place) now.onMove(now.held.place, to)
+        },
+    }), [held, put])
+
+    return (
+        <DragContext.Provider value={drag}>
+            {children}
+            {held === null ? null : (
+                <OnTop layer="drag">
+                    <View ref={ghost} pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, width: size, height: size, alignItems: "center", justifyContent: "center", translate: [at.current.x, at.current.y], scale: 1.12 }}>
+                        <ItemPicture item={held.item} size={size * 0.86} />
+                    </View>
+                </OnTop>
+            )}
+        </DragContext.Provider>
+    )
+}

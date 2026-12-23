@@ -1,0 +1,171 @@
+import type { ViewStyle } from "onejs-react"
+
+/** One number for all four sides, or `[top, right, bottom, left]`. */
+export type Sides = number | readonly [number, number, number, number]
+
+/** Every part a theme can draw. A name a theme leaves out is drawn flat, from its colour tokens. */
+export type PieceName =
+    | "window" | "title" | "crest" | "close" | "panel" | "inset" | "banner" | "divider" | "tooltip" | "toast"
+    | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
+    | "slot" | "slotCommon" | "slotUncommon" | "slotRare" | "slotEpic" | "slotLegendary" | "slotSelected"
+    | "actionBar" | "keycap" | "badge"
+    | "barFrame" | "barFill" | "barTip" | "portrait" | "unitFrame" | "coin"
+    | "checkbox" | "checkboxOn" | "radio" | "radioOn" | "switch" | "switchOn" | "knob"
+    | "rail" | "railFill" | "thumb" | "scrollRail" | "scrollThumb"
+
+/**
+ * One piece's pictures. Sizes are in the kit's units (one unit is one pixel at
+ * 1080p); a picture has `density` pixels to the unit.
+ */
+export interface ArtPiece {
+    image: string
+    /** What must not stretch, from each edge. Leave it out for a picture drawn whole. */
+    slice?: Sides
+    /** How far the picture reaches past the part's own box: a shadow, a glow, a corner that sticks out. */
+    outset?: Sides
+    /** Room the part leaves inside its box for what it holds. */
+    pad?: Sides
+    over?: string
+    down?: string
+    /** Selected, or open. */
+    on?: string
+    onOver?: string
+    off?: string
+}
+
+export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" | "number" | "button" | "tab" | "name"
+
+/** Sizes the kit lays its parts out with, in units. Each has a default. */
+export interface KitMetrics {
+    slot: number
+    slotGap: number
+    bar: number
+    title: number
+    /** How much of the title stands above the window's top edge, for a ribbon or a crest. */
+    titleRise: number
+    /** How far the title is held in from the window's sides. */
+    titleInset: number
+    titleAlign: "center" | "left"
+    close: number
+    /** The close button's place from the window's top right corner. */
+    closeAt: readonly [top: number, right: number]
+    buttonSm: number
+    buttonMd: number
+    buttonLg: number
+    tab: number
+    tabGap: number
+    /** How much a tab overlaps what it opens, so the two read as one shape. */
+    tabOverlap: number
+    row: number
+    check: number
+    switchWidth: number
+    switchHeight: number
+    thumb: number
+    rail: number
+    scroll: number
+    keycap: number
+    ringRadius: number
+}
+
+/** Something that sticks out of a part's frame: a bow, a strip of tape, a crest. */
+export interface Ornament {
+    image: string
+    width: number
+    height: number
+    /** Which corner or edge middle it is placed from. */
+    at: "topLeft" | "top" | "topRight" | "left" | "right" | "bottomLeft" | "bottom" | "bottomRight"
+    /** Moved from there, right and down. Default `[0, 0]`, centred on the edge or corner. */
+    shift?: readonly [x: number, y: number]
+    rotate?: number
+}
+
+export type OrnamentPlace = "window" | "panel" | "tooltip" | "toast" | "unitFrame" | "actionBar"
+
+/** Where a part comes from when it appears, and how it settles. */
+export interface Entrance {
+    ms: number
+    /** `steps` jumps in a few frames, for pixel art. `back` goes a little past and returns. */
+    ease: "out" | "back" | "steps"
+    scale?: number
+    x?: number
+    y?: number
+    rotate?: number
+}
+
+/** How a theme moves. */
+export interface KitMotion {
+    window: Entrance
+    tooltip: Entrance
+    toast: Entrance
+    /** A part's size under the pointer, and while held. */
+    over: number
+    down: number
+    /** How far a held button sinks. */
+    sink: number
+}
+
+/** How a theme shapes a bar's fill. */
+export interface BarShape {
+    /** The fill in blocks this wide, with this gap. */
+    step?: number
+    gap?: number
+    /** Leans the blocks, in units from top to bottom. */
+    lean?: number
+}
+
+/** A theme's own drawing of the kit. Goes on `ThemeTokens.art`. */
+export interface ThemeArt {
+    /** Put before every picture and font name, for example `Singtaa.FantasyTheme/`. */
+    folder?: string
+    /** Picture pixels to one unit. Default 2, exact at 4K. */
+    density?: number
+    /** Draw pictures without smoothing, for pixel art. */
+    crisp?: boolean
+    pieces: Partial<Record<PieceName, ArtPiece>>
+    /** Font names, loaded as the pictures are. */
+    fonts?: { body?: string; title?: string; number?: string }
+    /** Each role's own size, spacing, outline and so on. */
+    text?: Partial<Record<TextRole, ViewStyle>>
+    metrics?: Partial<KitMetrics>
+    /** Put before a title's words, such as `//`, in the accent colour. */
+    titleMark?: string
+    ornaments?: Partial<Record<OrnamentPlace, readonly Ornament[]>>
+    motion?: Partial<KitMotion>
+    barShape?: BarShape
+    /** Item pictures by name, for `ItemSlot` and friends. */
+    items?: Readonly<Record<string, string>>
+}
+
+export const DEFAULT_METRICS: KitMetrics = {
+    slot: 64, slotGap: 8, bar: 24,
+    title: 56, titleRise: 0, titleInset: 0, titleAlign: "center", close: 36, closeAt: [10, 10],
+    buttonSm: 36, buttonMd: 48, buttonLg: 60,
+    tab: 44, tabGap: 4, tabOverlap: 0, row: 48,
+    check: 28, switchWidth: 60, switchHeight: 32, thumb: 28, rail: 12, scroll: 12, keycap: 28,
+    ringRadius: 8,
+}
+
+export const DEFAULT_MOTION: KitMotion = {
+    window: { ms: 160, ease: "out", scale: 0.97, y: 8 },
+    tooltip: { ms: 90, ease: "out", y: 4 },
+    toast: { ms: 220, ease: "out", y: -20 },
+    over: 1, down: 1, sink: 1,
+}
+
+export function sides(value: Sides | undefined): readonly [number, number, number, number] {
+    if (value === undefined) return [0, 0, 0, 0]
+    return typeof value === "number" ? [value, value, value, value] : value
+}
+
+/** Every picture name a theme's art uses, each once. */
+export function pictureNames(art: ThemeArt): string[] {
+    const names = new Set<string>()
+    for (const piece of Object.values(art.pieces)) {
+        for (const name of [piece.image, piece.over, piece.down, piece.on, piece.onOver, piece.off]) {
+            if (name) names.add(name)
+        }
+    }
+    for (const list of Object.values(art.ornaments ?? {})) for (const ornament of list) names.add(ornament.image)
+    for (const name of Object.values(art.items ?? {})) names.add(name)
+    return [...names]
+}

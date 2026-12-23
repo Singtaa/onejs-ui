@@ -1,0 +1,9 @@
+.press {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition-property: scale, translate;
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+}

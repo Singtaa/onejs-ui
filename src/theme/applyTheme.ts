@@ -1,5 +1,6 @@
 import type { ThemeTokens } from "./tokens"
 import { resolveTheme } from "./registry"
+import { withKitTokens } from "./kitTokens"
 
 const ROOT_CLASS = "ojs-root"
 const SHEET_NAME = "ojs-theme"
@@ -29,7 +30,7 @@ function camelToKebab(s: string): string {
  *   global render root (`__root`).
  */
 export function applyTheme(theme: ThemeTokens | string, target?: any): void {
-  const resolved = resolveTheme(theme)
+  const resolved = withKitTokens(resolveTheme(theme))
 
   // Materialize interaction-state fallbacks so components can reference these vars
   // directly (the runtime USS compiler doesn't reliably resolve a var-in-var chain,
@@ -43,7 +44,7 @@ export function applyTheme(theme: ThemeTokens | string, target?: any): void {
   }
 
   const decls = Object.entries(tokens)
-    .filter(([, value]) => value !== undefined && value !== null)
+    .filter(([, value]) => typeof value === "string" || typeof value === "number")
     .map(([key, value]) => `    --ojs-${camelToKebab(key)}: ${value};`)
     .join("\n")
 

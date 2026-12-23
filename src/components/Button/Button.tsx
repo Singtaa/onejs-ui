@@ -1,5 +1,5 @@
 import type { ElementRef } from "../../utils/elementRef"
-import { useCallback, useRef } from "react"
+import { useCallback } from "react"
 import {
   Button as OjsButton,
   type ButtonProps as OjsButtonProps,
@@ -7,7 +7,7 @@ import {
   type NavigationEventData,
 } from "onejs-react"
 import { cx } from "../../utils/cx"
-import { synthesizedClick } from "../../utils/synthesizedClick"
+import { useActivation } from "../../utils/useActivation"
 import styles from "./Button.module.uss"
 
 export type ButtonIntent = "primary" | "secondary" | "ghost" | "danger"
@@ -54,34 +54,22 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
-  // Guards against one press arriving as both a NavigationSubmit and a KeyDown.
-  const activatingRef = useRef(false)
-
-  const activate = useCallback(() => {
-    if (disabled || activatingRef.current) return
-    activatingRef.current = true
-    requestAnimationFrame(() => {
-      activatingRef.current = false
-    })
-    onClick?.(synthesizedClick())
-  }, [onClick, disabled])
+  const keys = useActivation(onClick, disabled)
 
   const handleNavigationSubmit = useCallback(
     (e: NavigationEventData) => {
-      activate()
+      keys.onNavigationSubmit(e)
       onNavigationSubmit?.(e)
     },
-    [activate, onNavigationSubmit]
+    [keys, onNavigationSubmit]
   )
 
   const handleKeyDown = useCallback(
     (e: KeyEventData) => {
-      if (e.key === "Space" || e.key === "Return" || e.key === "KeypadEnter") {
-        activate()
-      }
+      keys.onKeyDown(e)
       onKeyDown?.(e)
     },
-    [activate, onKeyDown]
+    [keys, onKeyDown]
   )
 
   return (

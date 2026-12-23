@@ -1,0 +1,247 @@
+import { useRef, useState, type ReactNode } from "react"
+import { TextField, View, type NavigationEventData, type PointerEventData, type ViewStyle } from "onejs-react"
+import { cx } from "../../utils/cx"
+import { Art, FocusRing, HOST_CLASS, padOf, useArt } from "../art"
+import { usePointerDrag } from "../drag"
+import { Icon } from "../icons"
+import { KitButton } from "./KitButton"
+import { Press } from "./Press"
+import { Say } from "./Say"
+import { stepTo } from "./step"
+import styles from "./controls.module.uss"
+
+interface CheckProps {
+    value: boolean
+    onChange?: (value: boolean) => void
+    label?: string
+    disabled?: boolean
+    style?: ViewStyle
+}
+
+/** A tick box, with its words. The words can be pressed too. */
+export function Check({ value, onChange, label, disabled, style }: CheckProps) {
+    const art = useArt()
+    const side = art.metrics.check
+    return (
+        <Labelled label={label} disabled={disabled} onClick={() => onChange?.(!value)} style={style}>
+            <Press art={value ? "checkboxOn" : "checkbox"} disabled={disabled} onClick={() => onChange?.(!value)} style={{ width: side, height: side }}>
+                {value && !art.has("checkboxOn") ? <Icon name="check" size={side * 0.8} tone="onSelected" /> : null}
+            </Press>
+        </Labelled>
+    )
+}
+
+/** On or off, as a switch. */
+export function Toggle({ value, onChange, label, disabled, style }: CheckProps) {
+    const { metrics: { switchWidth: width, switchHeight: height } } = useArt()
+    return (
+        <Labelled label={label} disabled={disabled} onClick={() => onChange?.(!value)} style={style}>
+            <Press art={value ? "switchOn" : "switch"} still disabled={disabled} ringRadius={height / 2} onClick={() => onChange?.(!value)} style={{ width, height }}>
+                <View pickingMode="Ignore" className={styles.knob} style={{ width: height - 8, height: height - 8, left: value ? width - height + 4 : 4, top: 4 }}><Art name="knob" /></View>
+            </Press>
+        </Labelled>
+    )
+}
+
+export interface PickProps<T extends string> {
+    value: T
+    options: readonly { value: T; label: string; disabled?: boolean }[]
+    onChange: (value: T) => void
+    row?: boolean
+    style?: ViewStyle
+}
+
+/** One of a few, all in sight. */
+export function Pick<T extends string>({ value, options, onChange, row = false, style }: PickProps<T>) {
+    const art = useArt()
+    const side = art.metrics.check
+    return (
+        <View style={{ flexDirection: row ? "row" : "column", ...style }}>
+            {options.map((option, i) => (
+                <Labelled key={option.value} label={option.label} disabled={option.disabled} onClick={() => onChange(option.value)} style={i === 0 ? undefined : row ? { marginLeft: 24 } : { marginTop: 10 }}>
+                    <Press art={option.value === value ? "radioOn" : "radio"} disabled={option.disabled} ringRadius={side / 2} onClick={() => onChange(option.value)} style={{ width: side, height: side }}>
+                        {option.value === value && !art.has("radioOn") ? <View pickingMode="Ignore" style={{ width: side * 0.36, height: side * 0.36 }}><Art name="knob" /></View> : null}
+                    </Press>
+                </Labelled>
+            ))}
+        </View>
+    )
+}
+
+function Labelled({ label, disabled, onClick, style, children }: { label?: string; disabled?: boolean; onClick: () => void; style?: ViewStyle; children: ReactNode }) {
+    return (
+        <View style={{ flexDirection: "row", alignItems: "center", alignSelf: "flex-start", ...style }}>
+            {children}
+            {label ? <View onClick={disabled ? undefined : (_e: PointerEventData) => onClick()} style={{ paddingLeft: 12, paddingTop: 4, paddingBottom: 4 }}><Say tone={disabled ? "muted" : undefined}>{label}</Say></View> : null}
+        </View>
+    )
+}
+
+export interface RangeProps {
+    value: number
+    min?: number
+    max?: number
+    step?: number
+    onChange?: (value: number) => void
+    disabled?: boolean
+    width?: number
+    style?: ViewStyle
+}
+
+/** A number on a rail. Drag it, press the rail, or use left and right. */
+export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled = false, width = 240, style }: RangeProps) {
+    const { metrics: { thumb, rail } } = useArt()
+    const box = useRef<any>(null)
+    const part = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0
+    const run = width - thumb
+    const set = (next: number) => { const to = stepTo(next, min, max, step); if (to !== value) onChange?.(to) }
+    const fromPointer = (e: PointerEventData) => {
+        const bound = box.current?.worldBound
+        if (bound && bound.width > 0) set(min + ((e.x - bound.x) / bound.width * width - thumb / 2) / run * (max - min))
+    }
+    const drag = usePointerDrag(box, { onMove: (_dx, _dy, e) => fromPointer(e) })
+    return (
+        <View
+            ref={box}
+            focusable={!disabled}
+            className={HOST_CLASS}
+            {...(disabled ? null : drag)}
+            onPointerDown={disabled ? undefined : (e) => { drag.onPointerDown(e); fromPointer(e) }}
+            onNavigationMove={disabled ? undefined : (e: NavigationEventData) => {
+                const way = e.direction === "right" ? 1 : e.direction === "left" ? -1 : 0
+                if (way === 0) return
+                e.preventDefault()
+                e.stopPropagation()
+                set(value + way * Math.max(step, (max - min) / 20))
+            }}
+            style={{ width, height: Math.max(thumb, 28), justifyContent: "center", flexShrink: 0, opacity: disabled ? 0.5 : 1, ...style }}
+        >
+            <View pickingMode="Ignore" style={{ height: rail }}>
+                <Art name="rail" />
+                <View pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: thumb / 2 + run * part }}><Art name="railFill" /></View>
+            </View>
+            <View pickingMode="Ignore" style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" /></View>
+            <FocusRing />
+        </View>
+    )
+}
+
+export interface FieldProps {
+    value: string
+    onChange?: (value: string) => void
+    placeholder?: string
+    maxLength?: number
+    password?: boolean
+    disabled?: boolean
+    width?: number
+    style?: ViewStyle
+}
+
+/** A line of text to type. */
+export function Field({ value, onChange, placeholder, maxLength, password, disabled, width = 280, style }: FieldProps) {
+    const art = useArt()
+    const [focused, setFocused] = useState(false)
+    return (
+        <View className={HOST_CLASS} style={{ width, height: art.metrics.buttonMd, justifyContent: "center", flexShrink: 0, ...padOf(art.piece("field"), 0), ...style }}>
+            <Art name="field" on={focused} disabled={disabled} />
+            <TextField
+                value={value}
+                placeholder={placeholder}
+                maxLength={maxLength}
+                isPasswordField={password}
+                disabled={disabled}
+                onChange={(e) => onChange?.(e.value)}
+                onFocusIn={() => setFocused(true)}
+                onFocusOut={() => setFocused(false)}
+                className={styles.field}
+                style={art.text("body")}
+            />
+        </View>
+    )
+}
+
+export interface ChoiceProps<T extends string> {
+    value: T
+    options: readonly { value: T; label: string }[]
+    onChange: (value: T) => void
+    width?: number
+    disabled?: boolean
+    style?: ViewStyle
+}
+
+/** One of several, a step at a time between two arrows. The easy one on a gamepad. */
+export function Choice<T extends string>({ value, options, onChange, width = 280, disabled = false, style }: ChoiceProps<T>) {
+    const art = useArt()
+    const at = options.findIndex((option) => option.value === value)
+    const go = (way: number) => onChange(options[(at + way + options.length) % options.length].value)
+    const side = art.metrics.buttonSm
+    const arrow = (way: 1 | -1) => (
+        <Press art="iconButton" focusable={false} disabled={disabled} onClick={() => go(way)} style={{ width: side, height: side }}>
+            <Icon name={way > 0 ? "right" : "left"} size={side * 0.5} tone={disabled ? "muted" : "onButton"} />
+        </Press>
+    )
+    return (
+        <View
+            focusable={!disabled}
+            className={cx(HOST_CLASS, styles.choice)}
+            onNavigationMove={(e: NavigationEventData) => {
+                const way = e.direction === "right" ? 1 : e.direction === "left" ? -1 : 0
+                if (way === 0) return
+                e.preventDefault()
+                e.stopPropagation()
+                go(way)
+            }}
+            style={{ width, ...style }}
+        >
+            {arrow(-1)}
+            <View pickingMode="Ignore" style={{ flexGrow: 1, height: side, justifyContent: "center", marginLeft: 6, marginRight: 6 }}>
+                <Art name={art.has("field") ? "field" : "inset"} disabled={disabled} />
+                <Say align="center" tone={disabled ? "muted" : "onInset"}>{options[at]?.label ?? ""}</Say>
+            </View>
+            {arrow(1)}
+            <FocusRing />
+        </View>
+    )
+}
+
+export interface StepperProps { value: number; min?: number; max?: number; onChange: (value: number) => void; style?: ViewStyle }
+
+/** How many: minus, the number, plus. */
+export function Stepper({ value, min = 0, max = 99, onChange, style }: StepperProps) {
+    const { metrics: { buttonSm: side } } = useArt()
+    const button = (way: 1 | -1) => (
+        <Press art="iconButton" disabled={way > 0 ? value >= max : value <= min} onClick={() => onChange(stepTo(value + way, min, max, 1))} style={{ width: side, height: side }}>
+            <Icon name={way > 0 ? "plus" : "minus"} size={side * 0.5} tone="onButton" />
+        </Press>
+    )
+    return (
+        <View style={{ flexDirection: "row", alignItems: "center", ...style }}>
+            {button(-1)}
+            <Say as="number" align="center" style={{ width: 52 }}>{value}</Say>
+            {button(1)}
+        </View>
+    )
+}
+
+/** One setting: its name, a few words on it, and its control at the right. */
+export function SettingRow({ label, hint, children, style }: { label: string; hint?: string; children?: ReactNode; style?: ViewStyle }) {
+    return (
+        <View style={{ flexDirection: "row", alignItems: "center", minHeight: 60, flexShrink: 0, ...style }}>
+            <View pickingMode="Ignore" style={{ flexGrow: 1, flexShrink: 1, marginRight: 20 }}>
+                <Say>{label}</Say>
+                {hint ? <Say as="small" tone="muted" style={{ whiteSpace: "normal" }}>{hint}</Say> : null}
+            </View>
+            {children}
+        </View>
+    )
+}
+
+/** A key the player can change: press it, then press the new key. */
+export function KeyBind({ value, onChange, width = 140 }: { value: string; onChange: (key: string) => void; width?: number }) {
+    const [waiting, setWaiting] = useState(false)
+    return (
+        <View onKeyDown={(e) => { if (waiting && e.key) { e.stopPropagation(); setWaiting(false); if (e.key !== "Escape") onChange(e.key) } }} onFocusOut={() => setWaiting(false)}>
+            <KitButton size="sm" selected={waiting} onClick={() => requestAnimationFrame(() => setWaiting(true))} style={{ width }}>{waiting ? "Press a key" : value}</KitButton>
+        </View>
+    )
+}

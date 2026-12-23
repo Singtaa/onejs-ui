@@ -1,0 +1,60 @@
+import { useRef, type ReactNode } from "react"
+import { View, type PointerEventData, type Texture, type ViewStyle } from "onejs-react"
+import { Art, Ornaments, padOf, useArt } from "../art"
+import { Icon, type IconName } from "../icons"
+import { useScreen } from "../screen"
+import { ItemPicture } from "../items/ItemPicture"
+import { CooldownShade, useCooling, type CooldownTime } from "./Cooldown"
+import { KeyCap } from "./KeyCap"
+import { Press } from "./Press"
+import { Say } from "./Say"
+
+export interface ActionSlotProps {
+    /** Names it, and is read from the theme's items when there is a picture of that name. */
+    name: string
+    picture?: string | Texture
+    icon?: IconName
+    /** The key that fires it. */
+    keyName?: string
+    cooldown?: CooldownTime | null
+    charges?: number
+    /** Lit while the action is on. */
+    active?: boolean
+    disabled?: boolean
+    size?: number
+    tip?: ReactNode
+    onClick?: (e: PointerEventData) => void
+    style?: ViewStyle
+}
+
+/** One ability on an action bar. It cannot be pressed while it cools down. */
+export function ActionSlot({ name, picture, icon, keyName, cooldown, charges, active = false, disabled = false, size, tip, onClick, style }: ActionSlotProps) {
+    const { metrics } = useArt()
+    const screen = useScreen()
+    const ref = useRef<any>(null)
+    const side = size ?? metrics.slot
+    const cooling = useCooling(cooldown)
+    const hide = () => screen.hideTip(ref.current)
+    const show = () => { if (tip) screen.showTip(ref.current, tip) }
+    return (
+        <Press ref={ref} art="slot" disabled={disabled} onClick={cooling ? undefined : onClick} onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide} style={{ width: side, height: side, ...style }}>
+            {picture === undefined && icon ? <Icon name={icon} size={side * 0.55} tone="onInset" /> : <ItemPicture item={{ name, picture }} size={side * 0.82} style={disabled ? { opacity: 0.4 } : undefined} />}
+            {cooling && cooldown ? <CooldownShade time={cooldown} size={side} /> : null}
+            {active ? <Art name="slotSelected" /> : null}
+            {charges === undefined ? null : <Say as="count" style={{ position: "absolute", right: side * 0.1, bottom: side * 0.06 }}>{charges}</Say>}
+            {keyName ? <KeyCap of={keyName} size={22} style={{ position: "absolute", left: -4, top: -6 }} /> : null}
+        </Press>
+    )
+}
+
+/** A row of `ActionSlot`s on a plate. */
+export function ActionBar({ children, style }: { children?: ReactNode; style?: ViewStyle }) {
+    const art = useArt()
+    return (
+        <View style={{ flexDirection: "row", alignSelf: "center", flexShrink: 0, ...padOf(art.piece("actionBar"), 10), ...style }}>
+            <Art name="actionBar" />
+            {children}
+            <Ornaments place="actionBar" />
+        </View>
+    )
+}

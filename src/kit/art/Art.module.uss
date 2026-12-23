@@ -1,0 +1,144 @@
+/* A part's pictures lie on top of each other and only one shows. The host is the
+   element that is hovered or pressed; it carries .host, and .down while held. */
+.layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.over,
+.down {
+    visibility: hidden;
+}
+
+.host:hover > .over,
+.pressed > .down {
+    visibility: visible;
+}
+
+.host:hover > .hidesOver,
+.pressed > .hidesDown,
+.host.pressed:hover > .over,
+.pressed > .over {
+    visibility: hidden;
+}
+
+/* The one keyboard and gamepad ring, on every part that can be pressed. */
+.ring {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-width: 3px;
+    border-color: var(--ojs-ring);
+    visibility: hidden;
+}
+
+.host:global(.focus-ring) > .ring {
+    visibility: visible;
+}
+
+/* Flat drawings, for a theme that has no picture of a piece. */
+.flat {
+    background-color: var(--ojs-surface);
+    border-width: 1px;
+    border-color: var(--ojs-border);
+    border-radius: var(--ojs-radius-md);
+}
+
+.host:hover > .flat {
+    border-color: var(--ojs-fg-subtle);
+}
+
+.window {
+    background-color: var(--ojs-overlay);
+    border-radius: var(--ojs-radius-lg);
+}
+
+.title {
+    background-color: var(--ojs-title-bg);
+    border-width: 0;
+    border-top-left-radius: var(--ojs-radius-lg);
+    border-top-right-radius: var(--ojs-radius-lg);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.inset {
+    background-color: var(--ojs-inset);
+}
+
+.tooltip {
+    background-color: var(--ojs-tooltip-bg);
+}
+
+.primary {
+    background-color: var(--ojs-primary);
+    border-width: 0;
+}
+
+.host:hover > .primary {
+    background-color: var(--ojs-primary-hover);
+}
+
+.pressed > .primary {
+    background-color: var(--ojs-primary-active);
+}
+
+.danger {
+    background-color: var(--ojs-danger);
+    border-width: 0;
+}
+
+.host:hover > .danger {
+    background-color: var(--ojs-danger-hover);
+}
+
+.pressed > .danger {
+    background-color: var(--ojs-danger-active);
+}
+
+.selected {
+    background-color: var(--ojs-selected);
+}
+
+.bare {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.host:hover > .bare {
+    background-color: var(--ojs-overlay-hover);
+}
+
+.pressed > .bare {
+    background-color: var(--ojs-overlay-active);
+}
+
+.frame {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.outline {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 2px;
+    border-color: var(--ojs-selected);
+}
+
+.fill {
+    background-color: #ffffff;
+    border-width: 0;
+}
+
+.round {
+    border-radius: 999px;
+}
+
+.common { border-color: var(--ojs-common); }
+.uncommon { border-width: 2px; border-color: var(--ojs-uncommon); }
+.rare { border-width: 2px; border-color: var(--ojs-rare); }
+.epic { border-width: 2px; border-color: var(--ojs-epic); }
+.legendary { border-width: 2px; border-color: var(--ojs-legendary); }

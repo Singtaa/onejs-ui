@@ -12,6 +12,8 @@ import { applyTheme, removeTheme } from "./applyTheme"
 import { darkTheme } from "./dark"
 import { resolveTheme } from "./registry"
 import type { ThemeTokens } from "./tokens"
+import { ArtContext, describeArt, loadArt, pictureNames } from "../kit/art"
+import { withKitTokens } from "./kitTokens"
 import { initFocusVisible, disposeFocusVisible } from "../foundation/focus/focusVisible"
 
 interface ThemeContextValue {
@@ -61,8 +63,12 @@ export function ThemeProvider({ theme = darkTheme, children }: ThemeProviderProp
   }, [theme])
 
   useLayoutEffect(() => {
-    applyTheme(tokens)
+    // Kit colours filled in and art left out here too, so an older applyTheme
+    // (an OJPlay container's own onejs-ui) gets plain values only.
+    applyTheme({ ...withKitTokens(tokens), art: undefined })
   }, [tokens])
+
+  const art = useThemeArt(tokens)
 
   // Drop the theme sheet + root class on UNMOUNT only (separate [] effect, so a
   // theme swap above doesn't briefly remove the sheet).
@@ -83,9 +89,36 @@ export function ThemeProvider({ theme = darkTheme, children }: ThemeProviderProp
 
   return (
     <ThemeContext.Provider value={value}>
-      {children}
+      {art === null ? null : <ArtContext.Provider value={art}>{children}</ArtContext.Provider>}
     </ThemeContext.Provider>
   )
+}
+
+/**
+ * The theme's art once it is loaded, and null until then: a first frame drawn
+ * flat and then redrawn would flash. A theme with no art, or one whose art
+ * loads at once, is never null. While a new theme loads, the old art stays.
+ */
+function useThemeArt(tokens: ThemeTokens) {
+  const { art } = tokens
+  const [loaded, setLoaded] = useState<{ art: typeof art } | null>(null)
+  const pending = useMemo(() => {
+    if (art === undefined) return null
+    const folder = art.folder ?? ""
+    const fonts = Object.values(art.fonts ?? {}).filter((name) => name !== undefined)
+    return loadArt(pictureNames(art).map((name) => folder + name), fonts.map((name) => folder + name), art.crisp)
+  }, [art])
+  useLayoutEffect(() => {
+    let live = true
+    if (pending !== null) void pending.then(() => { if (live) setLoaded({ art }) })
+    return () => { live = false }
+  }, [pending, art])
+  const ready = pending === null || loaded?.art === art
+  const last = useRef<ReturnType<typeof describeArt> | null>(null)
+  return useMemo(() => {
+    if (ready) last.current = describeArt(art)
+    return last.current
+  }, [ready, art])
 }
 
 function describe(theme: ThemeTokens | string): { tokens: ThemeTokens; name?: string } {

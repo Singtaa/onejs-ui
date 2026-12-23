@@ -65,6 +65,13 @@ jobs:
           ref: main
           path: unity-types
 
+      # Its USS module plugin, for scripts/cart-kit.mjs.
+      - uses: actions/checkout@v4
+        with:
+          repository: Singtaa/onejs-unity
+          ref: main
+          path: onejs-unity
+
       - uses: actions/setup-node@v4
         with:
           # Node 24 rather than ci.yml's 20: trusted publishing needs Node

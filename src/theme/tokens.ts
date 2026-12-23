@@ -1,3 +1,5 @@
+import type { ThemeArt } from "../kit/art/types"
+
 /**
  * Semantic design tokens for onejs-ui.
  *
@@ -200,4 +202,52 @@ export interface ThemeTokens {
   surfaceSlice?: string
   /** `--ojs-surface-slice-scale` */
   surfaceSliceScale?: string
+
+  // Game kit (optional): each falls back to a token above, see theme/kitTokens.ts.
+  /** Title bars. Falls back to `surfaceRaised`. */
+  titleBg?: string
+  /** Falls back to `fg`. */
+  onTitle?: string
+  /** Sunk areas: item grids, fields, the ground of a bar. Falls back to `bg`. */
+  inset?: string
+  /** Falls back to `fg`. */
+  onInset?: string
+  /** The chosen tab, row or slot. Falls back to `primary`. */
+  selected?: string
+  /** Falls back to `onPrimary`. */
+  onSelected?: string
+  /** Text on plain buttons. Falls back to `fg`. */
+  onButton?: string
+  /** Text on tabs that are not chosen. Falls back to `onButton`. */
+  onTab?: string
+  /** Falls back to `overlay`. */
+  tooltipBg?: string
+  /** Falls back to `fg`. */
+  onTooltip?: string
+  /** Faint text on a tooltip. Falls back to `fgMuted`. */
+  onTooltipMuted?: string
+  /** Text on a bar, over both its fill and its ground. */
+  onBar?: string
+
+  // Rarity. The same five in every theme.
+  common?: string
+  uncommon?: string
+  rare?: string
+  epic?: string
+  legendary?: string
+
+  // Bars
+  health?: string
+  mana?: string
+  energy?: string
+  xp?: string
+  shield?: string
+
+  /** A number that got better. Falls back to `success`. */
+  gain?: string
+  /** A number that got worse. Falls back to `danger`. */
+  loss?: string
+
+  /** The theme's pictures, fonts, sizes and motion for the game kit. */
+  art?: ThemeArt
 }

@@ -1,0 +1,94 @@
+import { View, type Texture, type ViewStyle } from "onejs-react"
+import { cx } from "../../utils/cx"
+import { useArt } from "./context"
+import { sides, type ArtPiece, type PieceName } from "./types"
+import styles from "./Art.module.uss"
+
+/** Class for an element whose `Art` answers hover, press and the focus ring. */
+export const HOST_CLASS = styles.host
+export const PRESSED_CLASS = styles.pressed
+
+const FLAT: Partial<Record<PieceName, string>> = {
+    window: styles.window, title: styles.title, inset: styles.inset, field: styles.inset, tooltip: styles.tooltip,
+    buttonPrimary: styles.primary, buttonDanger: styles.danger, close: styles.bare, row: styles.bare, crest: styles.bare,
+    slot: styles.inset, slotCommon: cx(styles.inset, styles.common), slotUncommon: cx(styles.inset, styles.uncommon),
+    slotRare: cx(styles.inset, styles.rare), slotEpic: cx(styles.inset, styles.epic), slotLegendary: cx(styles.inset, styles.legendary),
+    slotSelected: styles.outline, barFrame: styles.frame, barFill: styles.fill, railFill: cx(styles.selected, styles.round),
+    radio: styles.round, radioOn: cx(styles.selected, styles.round), checkboxOn: styles.selected,
+    switch: cx(styles.inset, styles.round), switchOn: cx(styles.selected, styles.round),
+    knob: cx(styles.fill, styles.round), rail: cx(styles.inset, styles.round), thumb: cx(styles.fill, styles.round),
+    scrollRail: cx(styles.inset, styles.round), scrollThumb: styles.round, badge: cx(styles.danger, styles.round),
+}
+
+export interface ArtProps {
+    name: PieceName
+    /** Selected, or open. */
+    on?: boolean
+    disabled?: boolean
+    /** Multiplies the picture's colour, for one grey picture in many colours. */
+    tint?: string
+    /** Added to every layer. */
+    style?: ViewStyle
+}
+
+/**
+ * One piece of the theme, filling the element it is in, behind what comes after
+ * it. Put it first inside an element with `HOST_CLASS` and it follows that
+ * element's hover, press and focus on its own, without a render.
+ */
+export function Art({ name, on = false, disabled = false, tint, style }: ArtProps) {
+    const art = useArt()
+    const piece = art.piece(name)
+    if (piece === undefined) {
+        return (
+            <View
+                pickingMode="Ignore"
+                className={cx(styles.layer, styles.flat, FLAT[name], on ? styles.selected : undefined)}
+                style={{ ...(disabled ? { opacity: 0.5 } : null), ...(tint ? { backgroundColor: tint } : null), ...style }}
+            />
+        )
+    }
+    const base = artStyle(piece, art.density, tint, style)
+    const rest = art.picture(disabled ? piece.off : on ? piece.on : undefined) ?? art.picture(piece.image)
+    const over = disabled ? undefined : art.picture(on ? piece.onOver : piece.over)
+    const down = disabled ? undefined : art.picture(piece.down)
+    const greyed = disabled && piece.off === undefined
+    return (
+        <>
+            <Layer picture={rest} style={greyed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
+            {over ? <Layer picture={over} style={base} className={styles.over} /> : null}
+            {down ? <Layer picture={down} style={base} className={styles.down} /> : null}
+        </>
+    )
+}
+
+function Layer({ picture, style, className }: { picture: Texture | undefined; style: ViewStyle; className?: string }) {
+    return <View pickingMode="Ignore" className={cx(styles.layer, className)} style={{ ...style, backgroundImage: picture }} />
+}
+
+function artStyle(piece: ArtPiece, density: number, tint: string | undefined, extra: ViewStyle | undefined): ViewStyle {
+    const [top, right, bottom, left] = sides(piece.outset)
+    const style: ViewStyle = { top: -top, right: -right, bottom: -bottom, left: -left }
+    if (piece.slice !== undefined) {
+        const [sliceTop, sliceRight, sliceBottom, sliceLeft] = sides(piece.slice)
+        style.unitySliceTop = Math.round(sliceTop * density)
+        style.unitySliceRight = Math.round(sliceRight * density)
+        style.unitySliceBottom = Math.round(sliceBottom * density)
+        style.unitySliceLeft = Math.round(sliceLeft * density)
+        style.unitySliceScale = 1 / density
+    }
+    if (tint !== undefined) style.unityBackgroundImageTintColor = tint
+    return extra === undefined ? style : { ...style, ...extra }
+}
+
+/** The padding a piece asks for, as a style. */
+export function padOf(piece: ArtPiece | undefined, fallback: number): ViewStyle {
+    const [paddingTop, paddingRight, paddingBottom, paddingLeft] = sides(piece?.pad ?? fallback)
+    return { paddingTop, paddingRight, paddingBottom, paddingLeft }
+}
+
+/** The keyboard and gamepad ring. Last inside an element with `HOST_CLASS`. */
+export function FocusRing({ radius }: { radius?: number }) {
+    const { metrics } = useArt()
+    return <View pickingMode="Ignore" className={styles.ring} style={{ borderRadius: radius ?? metrics.ringRadius }} />
+}

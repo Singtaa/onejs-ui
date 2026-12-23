@@ -1,0 +1,127 @@
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { Portal, View, type ViewStyle } from "onejs-react"
+import { Appear, useArt } from "../art"
+import { fitScreen, placeTip, type Box } from "./place"
+
+export interface ScreenSpace {
+    /** The screen's size in units. */
+    width: number
+    height: number
+    /** Window pixels to one unit. */
+    scale: number
+    /** Taller than wide: a phone held upright. */
+    tall: boolean
+    /** Turns a position or box from an event or `worldBound` into this space. */
+    toUnits: (box: Box) => Box
+    /** Shows a tip beside an element until `hideTip` is called with the same element. */
+    showTip: (anchor: any, tip: ReactNode) => void
+    hideTip: (anchor: any) => void
+}
+
+interface Layers { popup: any; drag: any }
+type TipState = { anchor: any; tip: ReactNode } | null
+
+const ScreenContext = createContext<ScreenSpace | null>(null)
+const LayerContext = createContext<Layers>({ popup: null, drag: null })
+
+const FULL: ViewStyle = { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }
+
+export interface GameScreenProps {
+    /**
+     * Scale the units to the window, so a layout made at 1080p fits any size.
+     * Turn it on in an OJPlay cart. In Unity leave it off and let the panel's
+     * own scale mode do it. Default false.
+     */
+    fit?: boolean
+    style?: ViewStyle
+    children?: ReactNode
+}
+
+/** The root of a game's UI. Tips, dragged items and popups appear over what is in it. */
+export function GameScreen({ fit = false, style, children }: GameScreenProps) {
+    const art = useArt()
+    const box = useRef<any>(null)
+    const inner = useRef<any>(null)
+    const [size, setSize] = useState({ width: 0, height: 0 })
+    const [popup, setPopup] = useState<any>(null)
+    const [drag, setDrag] = useState<any>(null)
+    const setTip = useRef<(change: (now: TipState) => TipState) => void>(() => {})
+    const measure = useCallback(() => {
+        const bound = box.current?.layout
+        if (!bound) return
+        const { width, height } = bound
+        setSize((now) => now.width === width && now.height === height ? now : { width, height })
+    }, [])
+    useLayoutEffect(measure, [measure])
+
+    const { width, height, scale } = fit ? fitScreen(size.width, size.height) : { ...size, scale: 1 }
+    const space = useMemo<ScreenSpace>(() => ({
+        width, height, scale, tall: height > width,
+        toUnits: (from) => {
+            const origin = inner.current?.worldBound ?? { x: 0, y: 0 }
+            return { x: (from.x - origin.x) / scale, y: (from.y - origin.y) / scale, width: from.width / scale, height: from.height / scale }
+        },
+        showTip: (anchor, tip) => setTip.current(() => ({ anchor, tip })),
+        hideTip: (anchor) => setTip.current((now) => now?.anchor === anchor ? null : now),
+    }), [width, height, scale])
+    const layers = useMemo(() => ({ popup, drag }), [popup, drag])
+    const font = art.font("body")
+    const ready = size.width > 0 && size.height > 0
+
+    return (
+        <View ref={box} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
+            <ScreenContext.Provider value={space}>
+                <LayerContext.Provider value={layers}>
+                    <View ref={inner} style={{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: [0, 0], scale }}>
+                        {ready ? children : null}
+                        <View ref={setPopup} pickingMode="Ignore" style={FULL} />
+                        <TipLayer connect={setTip} />
+                        <View ref={setDrag} pickingMode="Ignore" style={FULL} />
+                    </View>
+                </LayerContext.Provider>
+            </ScreenContext.Provider>
+        </View>
+    )
+}
+
+function TipLayer({ connect }: { connect: { current: (change: (now: TipState) => TipState) => void } }) {
+    const [state, setState] = useState<TipState>(null)
+    useLayoutEffect(() => { connect.current = setState }, [connect])
+    return (
+        <View pickingMode="Ignore" style={FULL}>
+            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor}>{state.tip}</PlacedTip>}
+        </View>
+    )
+}
+
+function PlacedTip({ anchor, children }: { anchor: any; children: ReactNode }) {
+    const screen = useScreen()
+    const { motion } = useArt()
+    const box = useRef<any>(null)
+    const [at, setAt] = useState<{ x: number; y: number } | null>(null)
+    const place = () => {
+        const size = box.current?.layout
+        const bound = anchor?.worldBound
+        if (!size || !bound || !(size.width > 0)) return
+        const next = placeTip(screen.toUnits(bound), size, screen)
+        setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : next)
+    }
+    return (
+        <View ref={box} pickingMode="Ignore" onGeometryChanged={place} style={{ position: "absolute", left: at?.x ?? 0, top: at?.y ?? 0, visibility: at === null ? "hidden" : "visible" }}>
+            {at === null ? children : <Appear from={motion.tooltip} pickingMode="Ignore">{children}</Appear>}
+        </View>
+    )
+}
+
+/** The screen's size and scale. Works only inside a `GameScreen`. */
+export function useScreen(): ScreenSpace {
+    const space = useContext(ScreenContext)
+    if (space === null) throw new Error("This part needs a <GameScreen> around it.")
+    return space
+}
+
+/** Puts its children over everything else on the screen, in the same units. */
+export function OnTop({ layer = "popup", children }: { layer?: "popup" | "drag"; children: ReactNode }) {
+    const container = useContext(LayerContext)[layer]
+    return container ? <Portal container={container}>{children}</Portal> : null
+}

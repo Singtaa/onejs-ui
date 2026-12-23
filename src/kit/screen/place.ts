@@ -1,0 +1,34 @@
+export interface Box { x: number; y: number; width: number; height: number }
+
+/** The size of the kit's own space for a window, and how much it is scaled to fill it. */
+export function fitScreen(width: number, height: number): { width: number; height: number; scale: number } {
+    if (width <= 0 || height <= 0) return { width: 1920, height: 1080, scale: 1 }
+    // Wide windows keep 1080 units of height, until they are too narrow for 1440 across.
+    // Tall ones keep 720 across, so a phone gets parts a finger can hit.
+    const scale = width >= height ? Math.min(height / 1080, width / 1440) : width / 720
+    return { width: width / scale, height: height / scale, scale }
+}
+
+/** Where a tip goes beside its anchor: to the right, or the left if there is no room, and always on screen. */
+export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, gap = 12, edge = 8): { x: number; y: number } {
+    const right = anchor.x + anchor.width + gap
+    const left = anchor.x - gap - tip.width
+    const fitsRight = right + tip.width <= screen.width - edge
+    const fitsLeft = left >= edge
+    const within = (v: number, room: number) => Math.max(edge, Math.min(v, room - edge))
+    if (fitsRight || fitsLeft) return { x: fitsRight ? right : left, y: within(anchor.y, screen.height - tip.height) }
+    const above = anchor.y - gap - tip.height
+    return {
+        x: within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width),
+        y: above >= edge ? above : within(anchor.y + anchor.height + gap, screen.height - tip.height),
+    }
+}
+
+/** The box a point is in, the last one winning where they overlap. */
+export function hitTest<K>(boxes: Iterable<readonly [K, Box]>, x: number, y: number): K | null {
+    let hit: K | null = null
+    for (const [key, box] of boxes) {
+        if (x >= box.x && x < box.x + box.width && y >= box.y && y < box.y + box.height) hit = key
+    }
+    return hit
+}

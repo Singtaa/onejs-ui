@@ -1,0 +1,14 @@
+.knob { position: absolute; transition-property: left; transition-duration: 120ms; transition-timing-function: ease-out; }
+.choice { flex-direction: row; align-items: center; flex-shrink: 0; }
+
+.field { margin: 0; flex-grow: 1; }
+.field :global(.unity-base-text-field__input) {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 0 12px;
+    margin: 0;
+    color: var(--ojs-on-inset);
+    font-size: 18px;
+    --unity-cursor-color: var(--ojs-on-inset);
+    --unity-selection-color: var(--ojs-selected);
+}

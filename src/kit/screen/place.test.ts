@@ -1,0 +1,38 @@
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { fitScreen, hitTest, placeTip } from "./place.ts"
+
+const screen = { width: 1920, height: 1080 }
+const tip = { width: 300, height: 200 }
+
+test("a 1080p window is one to one, a 4K one is twice", () => {
+    assert.deepEqual(fitScreen(1920, 1080), { width: 1920, height: 1080, scale: 1 })
+    assert.deepEqual(fitScreen(3840, 2160), { width: 1920, height: 1080, scale: 2 })
+})
+
+test("a phone held upright gets 720 units across", () => {
+    const phone = fitScreen(360, 800)
+    assert.equal(phone.width, 720)
+    assert.equal(phone.height, 1600)
+})
+
+test("a nearly square window keeps room across", () => {
+    assert.equal(fitScreen(1000, 900).width, 1440)
+})
+
+test("a tip goes right, then left, then above", () => {
+    assert.equal(placeTip({ x: 100, y: 100, width: 64, height: 64 }, tip, screen).x, 176)
+    assert.equal(placeTip({ x: 1800, y: 100, width: 64, height: 64 }, tip, screen).x, 1488)
+    const narrow = placeTip({ x: 150, y: 500, width: 64, height: 64 }, tip, { width: 400, height: 900 })
+    assert.deepEqual(narrow, { x: 32, y: 288 })
+})
+
+test("a tip never leaves the screen", () => {
+    assert.equal(placeTip({ x: 100, y: 1040, width: 64, height: 64 }, tip, screen).y, 872)
+})
+
+test("a point hits the box it is in", () => {
+    const boxes = [["a", { x: 0, y: 0, width: 10, height: 10 }], ["b", { x: 10, y: 0, width: 10, height: 10 }]] as const
+    assert.equal(hitTest(boxes, 10, 5), "b")
+    assert.equal(hitTest(boxes, 30, 5), null)
+})

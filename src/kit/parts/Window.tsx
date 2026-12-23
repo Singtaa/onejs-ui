@@ -1,0 +1,65 @@
+import { useRef, type ReactNode } from "react"
+import { View, type ViewStyle } from "onejs-react"
+import { Appear, Art, Ornaments, padOf, useArt } from "../art"
+import { Icon } from "../icons"
+import { usePointerDrag } from "../drag"
+import { Press } from "./Press"
+import { Say } from "./Say"
+
+export interface WindowProps {
+    title?: string
+    /** Shows a close button and is called when it is pressed. */
+    onClose?: () => void
+    /** Let the player move it by its title. Default false. */
+    draggable?: boolean
+    /** Drawn across the bottom, inside the frame. */
+    footer?: ReactNode
+    width?: number
+    height?: number
+    style?: ViewStyle
+    children?: ReactNode
+}
+
+/** A framed window with a title. It opens the way the theme moves. */
+export function Window({ title, onClose, draggable = false, footer, width, height, style, children }: WindowProps) {
+    const art = useArt()
+    const { metrics, motion } = art
+    const box = useRef<any>(null)
+    const moved = useRef({ x: 0, y: 0 })
+    const bar = useRef<any>(null)
+    const drag = usePointerDrag(bar, {
+        onMove: (dx, dy) => {
+            moved.current = { x: moved.current.x + dx, y: moved.current.y + dy }
+            if (box.current) box.current.style.translate = [moved.current.x, moved.current.y]
+        },
+    })
+    const [closeTop, closeRight] = metrics.closeAt
+    return (
+        <Appear ref={box} from={motion.window} style={{ width, height, flexShrink: 0, ...style }}>
+            <Art name="window" />
+            {title !== undefined ? (
+                <View
+                    ref={bar}
+                    {...(draggable ? drag : null)}
+                    style={{ height: metrics.title, marginTop: -metrics.titleRise, marginLeft: metrics.titleInset, marginRight: metrics.titleInset, flexShrink: 0, justifyContent: "center" }}
+                >
+                    <Art name="title" />
+                    <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", justifyContent: metrics.titleAlign === "left" ? "flex-start" : "center", ...padOf(art.piece("title"), 0) }}>
+                        {art.titleMark ? <Say as="title" tone="accent" style={{ marginRight: 8 }}>{art.titleMark}</Say> : null}
+                        <Say as="title">{title}</Say>
+                    </View>
+                </View>
+            ) : null}
+            <View style={{ flexGrow: 1, flexShrink: 1, ...padOf(art.piece("window"), 16) }}>
+                {children}
+                {footer ? <View style={{ flexShrink: 0, marginTop: 12, flexDirection: "row", alignItems: "center" }}>{footer}</View> : null}
+            </View>
+            <Ornaments place="window" />
+            {onClose ? (
+                <Press art="close" onClick={onClose} style={{ position: "absolute", top: closeTop, right: closeRight, width: metrics.close, height: metrics.close }}>
+                    {art.has("close") ? null : <Icon name="close" size={metrics.close * 0.5} />}
+                </Press>
+            ) : null}
+        </Appear>
+    )
+}

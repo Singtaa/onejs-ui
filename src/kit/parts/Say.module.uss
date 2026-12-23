@@ -1,0 +1,38 @@
+.say {
+    margin: 0;
+    padding: 0;
+    color: var(--ojs-fg);
+    font-size: 18px;
+    -unity-text-align: middle-left;
+}
+.title { font-size: 26px; color: var(--ojs-on-title); }
+.head { font-size: 22px; }
+.name { font-size: 20px; }
+.body { white-space: normal; }
+.small { font-size: 15px; }
+.count { font-size: 16px; color: #ffffff; -unity-text-outline-width: 0.6px; -unity-text-outline-color: rgba(0, 0, 0, 0.85); }
+.number { font-size: 18px; }
+.button { font-size: 19px; -unity-text-align: middle-center; }
+.tab { font-size: 18px; -unity-text-align: middle-center; }
+
+.muted { color: var(--ojs-fg-muted); }
+.accent { color: var(--ojs-selected); }
+.onTitle { color: var(--ojs-on-title); }
+.onInset { color: var(--ojs-on-inset); }
+.onButton { color: var(--ojs-on-button); }
+.onPrimary { color: var(--ojs-on-primary); }
+.onDanger { color: var(--ojs-on-danger); }
+.onTab { color: var(--ojs-on-tab); }
+.onSelected { color: var(--ojs-on-selected); }
+.onTooltip { color: var(--ojs-on-tooltip); }
+.onTooltipMuted { color: var(--ojs-on-tooltip-muted); }
+.onBar { color: var(--ojs-on-bar); }
+.gain { color: var(--ojs-gain); }
+.loss { color: var(--ojs-loss); }
+.common { color: var(--ojs-common); }
+.uncommon { color: var(--ojs-uncommon); }
+.rare { color: var(--ojs-rare); }
+.epic { color: var(--ojs-epic); }
+.legendary { color: var(--ojs-legendary); }
+.center { -unity-text-align: middle-center; }
+.right { -unity-text-align: middle-right; }
