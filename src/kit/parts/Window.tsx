@@ -46,7 +46,7 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
                     style={{ height: metrics.title, marginTop: -metrics.titleRise, marginLeft: metrics.titleInset, marginRight: metrics.titleInset + (onClose ? metrics.titleEnd : 0), flexShrink: 0, justifyContent: "center" }}
                 >
                     <Art name="title" />
-                    <Glint play={1} />
+                    <Glint play={1} within={metrics.titleGlint} />
                     <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", justifyContent: metrics.titleAlign === "left" ? "flex-start" : "center", ...padOf(art.piece("title"), 0) }}>
                         {art.titleMark ? <Say as="title" tone="accent" style={{ marginRight: 8 }}>{art.titleMark}</Say> : null}
                         <Say as="title">{title}</Say>

@@ -8,7 +8,7 @@ export type PieceName =
     | "window" | "title" | "crest" | "close" | "panel" | "inset" | "banner" | "divider" | "tooltip" | "toast"
     | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
     | "slot" | "slotCommon" | "slotUncommon" | "slotRare" | "slotEpic" | "slotLegendary" | "slotSelected"
-    | "actionBar" | "keycap" | "badge" | "count" | "glint"
+    | "actionBar" | "keycap" | "badge" | "level" | "count" | "glint"
     | "barFrame" | "barGround" | "barFill" | "barTip" | "barLabel" | "portrait" | "unitFrame" | "aura" | "coin"
     | "checkbox" | "checkboxOn" | "radio" | "radioOn" | "switch" | "switchOn" | "knob"
     | "rail" | "railFill" | "thumb" | "scrollRail" | "scrollThumb"
@@ -74,6 +74,8 @@ export interface KitMetrics {
     /** How much shorter the title is at its right when there is a close button beside it. */
     titleEnd: number
     titleAlign: "center" | "left"
+    /** How far inside the title's box the `glint` stays, for a ribbon whose ends hang lower than its band. */
+    titleGlint: Sides
     close: number
     /** The close button's place from the window's top right corner. */
     closeAt: readonly [top: number, right: number]
@@ -181,7 +183,7 @@ export const DEFAULT_COOLDOWN: CooldownLook = { color: "#000000", opacity: 0.62,
 
 export const DEFAULT_METRICS: KitMetrics = {
     fontStep: 0, slot: 64, slotGap: 8, bar: 24,
-    title: 56, titleRise: 0, titleInset: 0, titleEnd: 0, titleAlign: "center", close: 36, closeAt: [10, 10],
+    title: 56, titleRise: 0, titleInset: 0, titleEnd: 0, titleAlign: "center", titleGlint: 0, close: 36, closeAt: [10, 10],
     buttonSm: 36, buttonMd: 48, buttonLg: 60,
     tab: 44, tabGap: 4, tabOverlap: 0, row: 48,
     check: 28, switchWidth: 60, switchHeight: 32, thumb: 28, rail: 12, scroll: 12, keycap: 28,

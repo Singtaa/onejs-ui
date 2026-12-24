@@ -12,10 +12,19 @@ export function fitScreen(width: number, height: number, wide = 1440): { width: 
 /**
  * Where a tip goes: outside the window the anchor is in, on the nearer side with room, so it does not hide what is
  * beside the anchor. Without a window or that room it goes beside the anchor, right, then left, then above.
+ * `above` is for a window that is one long row: the tip goes over it, or under it when there is no room, centred on
+ * the anchor.
  */
-export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, gap = 12, edge = 8): { x: number; y: number } {
+export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, above = false, gap = 12, edge = 8): { x: number; y: number } {
+    const within = (v: number, room: number) => Math.max(edge, Math.min(v, room - edge))
+    const centred = within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width)
+    const over = (box: Box) => {
+        const y = box.y - gap - tip.height
+        return { x: centred, y: y >= edge ? y : within(box.y + box.height + gap, screen.height - tip.height) }
+    }
+    if (window && above) return over(window)
     if (window) {
-        const y = Math.max(edge, Math.min(anchor.y, screen.height - tip.height - edge))
+        const y = within(anchor.y, screen.height - tip.height)
         const middle = anchor.x + anchor.width / 2
         const sides = [window.x + window.width + gap, window.x - gap - tip.width]
         if (middle - window.x < window.x + window.width - middle) sides.reverse()
@@ -26,13 +35,8 @@ export function placeTip(anchor: Box, tip: { width: number; height: number }, sc
     const left = anchor.x - gap - tip.width
     const fitsRight = right + tip.width <= screen.width - edge
     const fitsLeft = left >= edge
-    const within = (v: number, room: number) => Math.max(edge, Math.min(v, room - edge))
     if (fitsRight || fitsLeft) return { x: fitsRight ? right : left, y: within(anchor.y, screen.height - tip.height) }
-    const above = anchor.y - gap - tip.height
-    return {
-        x: within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width),
-        y: above >= edge ? above : within(anchor.y + anchor.height + gap, screen.height - tip.height),
-    }
+    return over(anchor)
 }
 
 /** The box a point is in, the last one winning where they overlap. */

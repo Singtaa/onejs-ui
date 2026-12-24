@@ -18,6 +18,7 @@ export function withKitTokens(theme: ThemeTokens): ThemeTokens {
     return {
         ...theme,
         ...own,
+        ringLine: theme.ringLine ?? "rgba(0, 0, 0, 0)",
         titleBg: theme.titleBg ?? theme.surfaceRaised,
         onTitle: theme.onTitle ?? theme.fg,
         inset: theme.inset ?? theme.bg,

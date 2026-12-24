@@ -13,8 +13,8 @@ export interface ScreenSpace {
     tall: boolean
     /** Turns a position or box from an event or `worldBound` into this space. */
     toUnits: (box: Box) => Box
-    /** Shows a tip beside an element until `hideTip` is called with the same element. With the `window` it is in, the tip stays outside that. */
-    showTip: (anchor: any, tip: ReactNode, window?: any) => void
+    /** Shows a tip beside an element until `hideTip` is called with the same element. With the `window` it is in, the tip stays outside that: beside it, or over it with `above`. */
+    showTip: (anchor: any, tip: ReactNode, window?: any, above?: boolean) => void
     hideTip: (anchor: any) => void
 }
 
@@ -70,7 +70,7 @@ const TipSide = createContext<"left" | "right">("right")
 export const useTipSide = () => useContext(TipSide)
 
 interface Layers { popup: any; drag: any }
-type TipState = { anchor: any; tip: ReactNode; window?: any } | null
+type TipState = { anchor: any; tip: ReactNode; window?: any; above?: boolean } | null
 
 const ScreenContext = createContext<ScreenSpace | null>(null)
 const LayerContext = createContext<Layers>({ popup: null, drag: null })
@@ -121,7 +121,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
             const origin = inner.current?.worldBound ?? { x: 0, y: 0 }
             return { x: (from.x - origin.x) / scale, y: (from.y - origin.y) / scale, width: from.width / scale, height: from.height / scale }
         },
-        showTip: (anchor, tip, window) => setTip.current(() => ({ anchor, tip, window })),
+        showTip: (anchor, tip, window, above) => setTip.current(() => ({ anchor, tip, window, above })),
         hideTip: (anchor) => setTip.current((now) => now?.anchor === anchor ? null : now),
     }), [width, height, scale])
     const layers = useMemo(() => ({ popup, drag }), [popup, drag])
@@ -155,12 +155,12 @@ function TipLayer({ connect }: { connect: { current: (change: (now: TipState) =>
     useLayoutEffect(() => { connect.current = setState }, [connect])
     return (
         <View pickingMode="Ignore" style={FULL}>
-            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor} window={state.window}>{state.tip}</PlacedTip>}
+            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor} window={state.window} above={state.above}>{state.tip}</PlacedTip>}
         </View>
     )
 }
 
-function PlacedTip({ anchor, window, children }: { anchor: any; window?: any; children: ReactNode }) {
+function PlacedTip({ anchor, window, above, children }: { anchor: any; window?: any; above?: boolean; children: ReactNode }) {
     const screen = useScreen()
     const { motion } = useArt()
     const box = useRef<any>(null)
@@ -170,7 +170,7 @@ function PlacedTip({ anchor, window, children }: { anchor: any; window?: any; ch
         const bound = anchor?.worldBound
         if (!size || !bound || !(size.width > 0)) return
         const from = screen.toUnits(bound)
-        const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null)
+        const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null, above)
         setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : { ...next, side: next.x + size.width <= from.x ? "left" : "right" })
     }
     return (

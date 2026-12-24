@@ -56,7 +56,7 @@ Every part a player can press has the same ones.
 | rest | the plain part |
 | hover | lighter, small parts grow a little |
 | pressed | darker, lit from below, sinks |
-| focus | the theme's ring, for keyboard and gamepad only |
+| focus | the theme's `ring`, with a thin `ringLine` round it if it has one, for keyboard and gamepad only |
 | selected | the accent rim |
 | disabled | grey, no hover, still readable |
 
@@ -117,7 +117,7 @@ A name a theme leaves out is drawn flat from its tokens.
 | Frames | `window` `title` `glint` (a light that crosses a title as it opens and a main button under the pointer) `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
 | Buttons | `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
 | Slots | `slot` `slotCommon` `slotUncommon` `slotRare` `slotEpic` `slotLegendary` `slotSelected` |
-| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `barLabel` (behind the words; a bar in blocks gets a plain plate without it) `portrait` `aura` (a round or small box for `Aura`; `slot` without it) `coin` `keycap` `badge` `count` (behind how many, on a slot) |
+| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `barLabel` (behind the words; a bar in blocks gets a plain plate without it) `portrait` `aura` (a round or small box for `Aura`; `slot` without it) `coin` `keycap` `badge` (something new) `level` (behind the level on a portrait; `badge` without it) `count` (behind how many, on a slot) |
 | Controls | `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
 
 ```ts
@@ -137,7 +137,7 @@ Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` i
 
 ### Metrics
 
-`slot` `slotGap` `bar` `title` `titleRise` `titleInset` `titleEnd` `titleAlign` `close` `closeAt` `buttonSm` `buttonMd` `buttonLg` `tab` `tabGap` `tabOverlap` `row` `check` `switchWidth` `switchHeight` `thumb` `rail` `scroll` `keycap` `ringRadius`
+`slot` `slotGap` `bar` `title` `titleRise` `titleInset` `titleEnd` `titleAlign` `titleGlint` (how far inside the title's box its light stays) `close` `closeAt` `buttonSm` `buttonMd` `buttonLg` `tab` `tabGap` `tabOverlap` `row` `check` `switchWidth` `switchHeight` `thumb` `rail` `scroll` `keycap` `ringRadius`
 
 `titleRise` lifts the title over the window's top edge, `titleInset` holds it in from the sides, and `titleEnd` shortens it at the right when a close button stands there. `tabOverlap` lets a tab run into what it opens. The defaults are in `kit/art/types.ts`.
 

@@ -45,6 +45,8 @@ export interface ThemeTokens {
   // Lines & focus
   border: string
   ring: string
+  /** A thin line round the kit's focus ring, so it shows on light and dark alike. None when unset. */
+  ringLine?: string
   /**
    * `--ojs-focus-width` (optional; default `2px`). Border thickness of the
    * keyboard focus ring, shared by every control (Button, Input, Checkbox, Radio,

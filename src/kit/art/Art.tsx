@@ -114,5 +114,10 @@ export function padOf(piece: ArtPiece | undefined, fallback: number): ViewStyle 
 /** The keyboard and gamepad ring. Last inside an element with `HOST_CLASS`. */
 export function FocusRing({ radius }: { radius?: number }) {
     const { metrics } = useArt()
-    return <View pickingMode="Ignore" className={styles.ring} style={{ borderRadius: radius ?? metrics.ringRadius }} />
+    const round = radius ?? metrics.ringRadius
+    return (
+        <View pickingMode="Ignore" className={styles.ring} style={{ borderRadius: round }}>
+            <View pickingMode="Ignore" className={styles.ringLine} style={{ borderRadius: round === 0 ? 0 : round + 2 }} />
+        </View>
+    )
 }

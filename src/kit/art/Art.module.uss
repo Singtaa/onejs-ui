@@ -50,6 +50,17 @@
     visibility: hidden;
 }
 
+/* Just outside the ring's own 3px. */
+.ringLine {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-width: 2px;
+    border-color: var(--ojs-ring-line);
+}
+
 .host:global(.focus-ring) > .ring {
     visibility: visible;
 }

@@ -27,7 +27,7 @@ export function Portrait({ picture, icon = "user", size = 88, level, style }: Po
             {face ? null : <Icon name={icon} size={size * 0.5} tone="onInset" />}
             {level === undefined ? null : (
                 <View pickingMode="Ignore" style={{ position: "absolute", bottom: -8, height: 28, minWidth: 28, paddingLeft: 6, paddingRight: 6, alignItems: "center", justifyContent: "center" }}>
-                    <Art name="badge" round={14} />
+                    <Art name={art.has("level") ? "level" : "badge"} round={14} />
                     <Say as="count">{level}</Say>
                 </View>
             )}

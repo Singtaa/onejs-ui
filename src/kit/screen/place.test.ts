@@ -38,6 +38,13 @@ test("a tip in a window goes outside it, on the nearer side with room", () => {
     assert.equal(placeTip({ x: 100, y: 300, width: 64, height: 64 }, tip, screen, { x: 0, y: 0, width: 1920, height: 1080 }).x, 176)
 })
 
+test("a tip on a bar clears the whole bar", () => {
+    const bar = { x: 600, y: 940, width: 700, height: 90 }
+    assert.deepEqual(placeTip({ x: 900, y: 953, width: 64, height: 64 }, tip, screen, bar, true), { x: 782, y: 728 })
+    // At the top of the screen it goes under it, and at the side it stays on the screen
+    assert.deepEqual(placeTip({ x: 20, y: 33, width: 64, height: 64 }, tip, screen, { ...bar, x: 0, y: 20 }, true), { x: 8, y: 122 })
+})
+
 test("a tip never leaves the screen", () => {
     assert.equal(placeTip({ x: 100, y: 1040, width: 64, height: 64 }, tip, screen).y, 872)
 })
