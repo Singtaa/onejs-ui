@@ -43,7 +43,7 @@ export function CooldownShade({ time, size, inset = 4 }: { time: CooldownTime; s
     return (
         <View pickingMode="Ignore" style={{ position: "absolute", left: inset, top: inset, width: side, height: side, justifyContent: "center", ...(look.radius > 0 ? { borderRadius: look.radius, overflow: "hidden" } : null) }}>
             <View ref={ref} pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, width: side, height: side }} />
-            {look.ground && words !== "" ? <View pickingMode="Ignore" style={{ position: "absolute", left: edge, top: edge, width: disc, height: disc, borderRadius: disc / 2, backgroundColor: look.ground }} /> : null}
+            {look.ground ? <View pickingMode="Ignore" style={{ position: "absolute", left: edge, top: edge, width: disc, height: disc, borderRadius: disc / 2, backgroundColor: look.ground }} /> : null}
             <Say as="count" align="center" style={{ fontSize: side * 0.36 }}>{words}</Say>
         </View>
     )
