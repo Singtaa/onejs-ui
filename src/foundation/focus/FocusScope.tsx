@@ -26,6 +26,10 @@ export interface FocusScopeProps {
  * outside the scope or on nothing, it returns focus inside on the next frame.
  * This works for both Tab/Next/Previous and spatial arrow/D-pad navigation. Used
  * by Dialog and Drawer.
+ *
+ * It listens for keys and navigation too, which reach the scope before the panel's
+ * root: so focus is back before the focus ring, which looks a frame after the same
+ * events there, is drawn on what it had moved to.
  */
 export function FocusScope({
   autoFocus = true,
@@ -53,11 +57,14 @@ export function FocusScope({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const onFocusOut = useCallback(() => {
+  const pendingRef = useRef(false)
+  const check = useCallback(() => {
     const root = rootRef.current
-    if (!root) return
+    if (!root || pendingRef.current) return
+    pendingRef.current = true
     // Defer so the focus controller has settled on the new focused element.
     requestAnimationFrame(() => {
+      pendingRef.current = false
       if (!mountedRef.current) return
       const focused = getFocusedElement()
       if (focused) {
@@ -73,7 +80,13 @@ export function FocusScope({
   }, [])
 
   return (
-    <View ref={rootRef} className={className} onFocusOut={trap ? onFocusOut : undefined}>
+    <View
+      ref={rootRef}
+      className={className}
+      onFocusOut={trap ? check : undefined}
+      onKeyDown={trap ? check : undefined}
+      onNavigationMove={trap ? check : undefined}
+    >
       {children}
     </View>
   )
