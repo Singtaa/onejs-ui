@@ -53,6 +53,12 @@ export interface Trim {
 
 export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" | "number" | "button" | "tab" | "name"
 
+/** What words stand on, or what they say: each has its colour in the theme. */
+export type SayTone =
+    | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected"
+    | "onTooltip" | "onTooltipMuted" | "onTooltipGain" | "onTooltipLoss"
+    | "onTooltipUncommon" | "onTooltipRare" | "onTooltipEpic" | "onTooltipLegendary" | "onBar" | "gain" | "loss" | "common" | "uncommon" | "rare" | "epic" | "legendary"
+
 /** Sizes the kit lays its parts out with, in units. Each has a default. */
 export interface KitMetrics {
     /** Sizes of words set by a part are rounded to a multiple of this, for a font made of whole pixels. 0 leaves them. */
@@ -150,6 +156,8 @@ export interface ThemeArt {
     fonts?: { body?: string; title?: string; number?: string } & Partial<Record<TextRole, string>>
     /** Each role's own size, spacing, outline and so on. */
     text?: Partial<Record<TextRole, ViewStyle>>
+    /** What words of one colour add to their role's look, such as an outline in the green button's own dark for `onPrimary`. */
+    tones?: Partial<Record<SayTone, ViewStyle>>
     metrics?: Partial<KitMetrics>
     /** Put before a title's words, such as `//`, in the accent colour. */
     titleMark?: string

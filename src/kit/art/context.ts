@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react"
 import type { Font, Texture, ViewStyle } from "onejs-react"
 import { getFont, getPicture } from "./loader"
-import { DEFAULT_COOLDOWN, DEFAULT_METRICS, DEFAULT_MOTION, type ArtPiece, type BarShape, type CooldownLook, type KitMetrics, type KitMotion, type Ornament, type OrnamentPlace, type PieceName, type TextRole, type ThemeArt } from "./types"
+import { DEFAULT_COOLDOWN, DEFAULT_METRICS, DEFAULT_MOTION, type ArtPiece, type BarShape, type CooldownLook, type KitMetrics, type KitMotion, type Ornament, type OrnamentPlace, type PieceName, type SayTone, type TextRole, type ThemeArt } from "./types"
 
 /** The active theme's art, loaded. */
 export interface LoadedArt {
@@ -13,6 +13,7 @@ export interface LoadedArt {
     item: (name: string) => Texture | undefined
     font: (role: TextRole) => Font | undefined
     text: (role: TextRole) => ViewStyle | undefined
+    tone: (tone: SayTone) => ViewStyle | undefined
     metrics: KitMetrics
     motion: KitMotion
     titleMark: string | undefined
@@ -40,6 +41,7 @@ export function describeArt(art: ThemeArt | undefined): LoadedArt {
             return name === undefined ? undefined : getFont(folder + name)
         },
         text: (role) => art?.text?.[role],
+        tone: (tone) => art?.tones?.[tone],
         metrics: { ...DEFAULT_METRICS, ...art?.metrics },
         motion: { ...DEFAULT_MOTION, ...art?.motion },
         titleMark: art?.titleMark,

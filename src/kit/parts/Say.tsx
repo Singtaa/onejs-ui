@@ -1,13 +1,10 @@
 import type { ReactNode } from "react"
 import { Text, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
-import { useArt, type TextRole } from "../art"
+import { useArt, type SayTone, type TextRole } from "../art"
 import styles from "./Say.module.uss"
 
-export type SayTone =
-    | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected"
-    | "onTooltip" | "onTooltipMuted" | "onTooltipGain" | "onTooltipLoss"
-    | "onTooltipUncommon" | "onTooltipRare" | "onTooltipEpic" | "onTooltipLegendary" | "onBar" | "gain" | "loss" | "common" | "uncommon" | "rare" | "epic" | "legendary"
+export type { SayTone }
 
 export interface SayProps {
     /** What the words are for. The theme gives each role its font, size and outline. Default `label`. */
@@ -28,7 +25,7 @@ export function Say({ as = "label", tone, align, style, children }: SayProps) {
         <Text
             pickingMode="Ignore"
             className={cx(styles.say, styles[as], tone ? styles[tone] : undefined, align === "center" ? styles.center : align === "right" ? styles.right : undefined)}
-            style={{ ...(font ? { fontFamily: font } : null), ...art.text(as), ...style, ...size }}
+            style={{ ...(font ? { fontFamily: font } : null), ...art.text(as), ...(tone ? art.tone(tone) : null), ...style, ...size }}
             text={wordsOf(children)}
         />
     )
