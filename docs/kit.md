@@ -36,7 +36,7 @@ A screen needs only `react` and `onejs-ui`: `View`, `useFrame` and `useDrawing` 
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |
 | Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
 | Controls | `KitButton` (`intent`: primary, secondary, danger; `size`: sm, md, lg; `icon`), `IconButton`, `Check`, `Pick` (all in sight), `Choice` (between two arrows), `Toggle`, `Range`, `Stepper`, `Field` |
-| Messages | `Notices` (`place`: top, bottom) inside the `GameScreen`, then `useNotice()` to show one; `NoticeCard` alone |
+| Messages | `Notices` (`place`: top, bottom) inside the `GameScreen`, then `useNotice()` to show one; `place="own"` and a `NoticeList` to show them at a place in your layout; `NoticeCard` alone |
 | Words and signs | `Say` (`as` a role, `tone`), `thousands(1250)` for `1,250` (in Unity `toLocaleString` leaves the comma out), `Icon` (`ICONS` lists the names) |
 | For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `moveElement`, `padOf`, `useArt()` |
 
