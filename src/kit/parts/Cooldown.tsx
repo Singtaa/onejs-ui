@@ -27,6 +27,8 @@ export function CooldownShade({ time, size, inset = 4 }: { time: CooldownTime; s
     const ref = useRef<any>(null)
     const [words, setWords] = useState(() => shortTime(time.start + time.ms - performance.now()))
     const side = size - inset * 2
+    const disc = size * 0.56
+    const edge = (side - disc) / 2
     useDrawing(ref, (p) => {
         const left = Math.max(0, time.start + time.ms - performance.now())
         const now = shortTime(left)
@@ -41,6 +43,7 @@ export function CooldownShade({ time, size, inset = 4 }: { time: CooldownTime; s
     return (
         <View pickingMode="Ignore" style={{ position: "absolute", left: inset, top: inset, width: side, height: side, justifyContent: "center", ...(look.radius > 0 ? { borderRadius: look.radius, overflow: "hidden" } : null) }}>
             <View ref={ref} pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, width: side, height: side }} />
+            {look.ground && words !== "" ? <View pickingMode="Ignore" style={{ position: "absolute", left: edge, top: edge, width: disc, height: disc, borderRadius: disc / 2, backgroundColor: look.ground }} /> : null}
             <Say as="count" align="center" style={{ fontSize: side * 0.36 }}>{words}</Say>
         </View>
     )

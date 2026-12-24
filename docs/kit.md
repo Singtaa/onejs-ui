@@ -103,7 +103,7 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 | `tones` | a look for words of one colour, by tone: a glow, an outline |
 | `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed; `glint`: `ms`, `ease` |
 | `barShape` | a fill in blocks: `step`, `gap`, `lean` |
-| `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot |
+| `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot, `ground` for a disc of that colour behind the seconds |
 | `items` | item pictures and faces by name |
 
 One unit is one pixel at 1080p.

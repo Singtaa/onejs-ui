@@ -177,6 +177,8 @@ export interface CooldownLook {
     opacity: number
     /** How round its corners are, for a slot with round ones. */
     radius: number
+    /** A round disc of this colour behind the seconds, for pictures too light or busy to read them on. */
+    ground?: string
 }
 
 export const DEFAULT_COOLDOWN: CooldownLook = { color: "#000000", opacity: 0.62, radius: 0 }
