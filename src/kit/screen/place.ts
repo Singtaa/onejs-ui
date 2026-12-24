@@ -9,20 +9,28 @@ export function fitScreen(width: number, height: number, wide = 1440): { width: 
     return { width: width / scale, height: height / scale, scale }
 }
 
+/** Where the tips of one long row go. */
+export type TipAlong = "above" | "beside"
+
 /**
  * Where a tip goes: outside the window the anchor is in, on the nearer side with room, so it does not hide what is
  * beside the anchor. Without a window or that room it goes beside the anchor, right, then left, then above.
- * `above` is for a window that is one long row: the tip goes over it, or under it when there is no room, centred on
- * the anchor.
+ * `along` is for a window that is one long row. "above" goes over it, or under it when there is no room, centred on
+ * the anchor. "beside" goes to one place for every anchor, off the row's end and level with its foot, left first,
+ * and above when there is no room at either end.
  */
-export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, above = false, gap = 12, edge = 8): { x: number; y: number } {
+export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, along?: TipAlong, gap = 12, edge = 8): { x: number; y: number } {
     const within = (v: number, room: number) => Math.max(edge, Math.min(v, room - edge))
     const centred = within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width)
     const over = (box: Box) => {
         const y = box.y - gap - tip.height
         return { x: centred, y: y >= edge ? y : within(box.y + box.height + gap, screen.height - tip.height) }
     }
-    if (window && above) return over(window)
+    if (window && along) {
+        const ends = [window.x - gap - tip.width, window.x + window.width + gap]
+        const x = along === "beside" ? ends.find((at) => at >= edge && at + tip.width <= screen.width - edge) : undefined
+        return x === undefined ? over(window) : { x, y: within(window.y + window.height - tip.height, screen.height - tip.height) }
+    }
     if (window) {
         const y = within(anchor.y, screen.height - tip.height)
         const middle = anchor.x + anchor.width / 2

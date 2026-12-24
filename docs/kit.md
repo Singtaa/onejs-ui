@@ -30,7 +30,7 @@ import { royalTheme } from "./royalTheme"
 | Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
 | Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty; `empty` is a sign or an item's faint picture), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the places that do not), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `useItemDrag` (`from`, `over`, `takes`, for a place that draws its own answer), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
 | Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura`, `Stat` (a player's number: `next` shows 3 > 13, `text` and `from` say what it does and what gives it) |
-| Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
+| Actions | `ActionBar` (`tips="beside"` when what lies over the bar must stay in sight), `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |
 | Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
 | Controls | `KitButton` (`intent`: primary, secondary, danger; `size`: sm, md, lg; `icon`), `IconButton`, `Check`, `Pick` (all in sight), `Choice` (between two arrows), `Toggle`, `Range`, `Stepper`, `Field` |

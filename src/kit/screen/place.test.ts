@@ -40,9 +40,17 @@ test("a tip in a window goes outside it, on the nearer side with room", () => {
 
 test("a tip on a bar clears the whole bar", () => {
     const bar = { x: 600, y: 940, width: 700, height: 90 }
-    assert.deepEqual(placeTip({ x: 900, y: 953, width: 64, height: 64 }, tip, screen, bar, true), { x: 782, y: 728 })
+    assert.deepEqual(placeTip({ x: 900, y: 953, width: 64, height: 64 }, tip, screen, bar, "above"), { x: 782, y: 728 })
     // At the top of the screen it goes under it, and at the side it stays on the screen
-    assert.deepEqual(placeTip({ x: 20, y: 33, width: 64, height: 64 }, tip, screen, { ...bar, x: 0, y: 20 }, true), { x: 8, y: 122 })
+    assert.deepEqual(placeTip({ x: 20, y: 33, width: 64, height: 64 }, tip, screen, { ...bar, x: 0, y: 20 }, "above"), { x: 8, y: 122 })
+})
+
+test("tips beside a bar all stand in one place, level with its foot", () => {
+    const bar = { x: 600, y: 940, width: 700, height: 90 }
+    for (const x of [610, 900, 1230]) assert.deepEqual(placeTip({ x, y: 953, width: 64, height: 64 }, tip, screen, bar, "beside"), { x: 288, y: 830 })
+    // No room on the left: the right end. No room at either: over the bar
+    assert.deepEqual(placeTip({ x: 30, y: 953, width: 64, height: 64 }, tip, screen, { ...bar, x: 20 }, "beside"), { x: 732, y: 830 })
+    assert.deepEqual(placeTip({ x: 900, y: 953, width: 64, height: 64 }, tip, screen, { ...bar, x: 20, width: 1880 }, "beside"), { x: 782, y: 728 })
 })
 
 test("a tip never leaves the screen", () => {
