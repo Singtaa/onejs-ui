@@ -8,6 +8,7 @@
  * provides, and that container's onejs-ui may be older than the kit. So the
  * kit goes in as a file, and what needs the panel's root (focus, dismissal,
  * applyTheme) still comes from the container, since a cart cannot reach it.
+ * FocusScope only asks for the root through focusUtils, so it goes in too.
  *
  * `--all` takes the whole package, for trying the older components in a theme.
  */
@@ -43,7 +44,7 @@ const cartImports = {
         onResolve({ filter: /^(onejs-ui|react|react\/jsx-runtime)$/ }, ({ path }) => ({ path, external: true }))
         onLoad({ filter: /[\\/]applyTheme\.ts$/ }, () => ({ contents: APPLY_THEME, loader: "js" }))
         onResolve({ filter: /^\./ }, ({ path, resolveDir }) =>
-            FROM_CONTAINER.test(resolve(resolveDir, path)) || /foundation\/focus\/focusVisible$/.test(path)
+            FROM_CONTAINER.test(resolve(resolveDir, path)) || /foundation\/focus\/focusVisible$|^\.\/focusUtils$/.test(path)
                 ? { path: "onejs-ui", external: true }
                 : undefined)
     },

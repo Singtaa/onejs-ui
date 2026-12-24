@@ -9,7 +9,9 @@ export interface FocusScopeProps {
   restoreFocus?: boolean
   /**
    * Keep focus inside the scope. When focus leaves (keyboard or gamepad, in any
-   * direction), it is pulled back to the first focusable inside. Default true.
+   * direction), it is pulled back to the first focusable inside. When it goes
+   * nowhere (a press on something that takes no focus), it returns to the element
+   * that had it. Default true.
    */
   trap?: boolean
   className?: string
@@ -21,9 +23,9 @@ export interface FocusScopeProps {
  * close, and an optional focus trap.
  *
  * The trap listens for `focusout` bubbling up from descendants; if focus landed
- * outside the scope, it returns focus inside on the next frame. This works for
- * both Tab/Next/Previous and spatial arrow/D-pad navigation. Used by Dialog and
- * Drawer.
+ * outside the scope or on nothing, it returns focus inside on the next frame.
+ * This works for both Tab/Next/Previous and spatial arrow/D-pad navigation. Used
+ * by Dialog and Drawer.
  */
 export function FocusScope({
   autoFocus = true,
@@ -34,6 +36,8 @@ export function FocusScope({
 }: FocusScopeProps) {
   const rootRef = useRef<any>(null)
   const mountedRef = useRef(true)
+  /** Where focus last moved to inside the scope. */
+  const lastRef = useRef<any>(null)
 
   useLayoutEffect(() => {
     mountedRef.current = true
@@ -56,9 +60,15 @@ export function FocusScope({
     requestAnimationFrame(() => {
       if (!mountedRef.current) return
       const focused = getFocusedElement()
-      if (focused && !isWithin(root, focused)) {
-        focusFirstIn(root)
+      if (focused) {
+        if (isWithin(root, focused)) lastRef.current = focused
+        else focusFirstIn(root)
+        return
       }
+      // With nothing focused, Enter reaches nothing, and the next Tab starts at the
+      // top of the panel, behind the overlay.
+      if (isWithin(root, lastRef.current)) focusElement(lastRef.current)
+      if (!getFocusedElement()) focusFirstIn(root)
     })
   }, [])
 

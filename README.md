@@ -151,7 +151,7 @@ Themes can also dress `Card` and `Button` in **9-slice frames** purely through o
 
 For overlays and custom regions:
 
-- `<FocusScope>`: autofocus, focus restoration, and an optional focus trap (used by `Dialog`/`Drawer`).
+- `<FocusScope>`: autofocus, focus restoration, and an optional focus trap that also holds after a press on something that takes no focus (used by `Dialog`/`Drawer`).
 - `useFocusVisible()`: returns `{ modality: "pointer" | "keyboard" }` for app-level hints.
 - `RING_CLASS`: add it to your own focusable View and the manager paints the themed ring on keyboard focus (the reusable `ring` primitive). (`FOCUS_RING_CLASS` is the class the manager toggles internally.)
 

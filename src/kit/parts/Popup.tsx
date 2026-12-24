@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { View } from "onejs-react"
-import { FocusScope } from "../../foundation/focus"
+// The file itself, so a cart gets this trap and not its container's older one: scripts/cart-kit.mjs.
+import { FocusScope } from "../../foundation/focus/FocusScope"
 import { useDismiss } from "../../foundation/overlay"
 import { OnTop } from "../screen"
 import { KitButton } from "./KitButton"
