@@ -8,7 +8,7 @@ import { Press } from "../parts/Press"
 import { Count } from "./Count"
 import { ItemPicture } from "./ItemPicture"
 import { ItemCards, NameCard } from "./ItemTooltip"
-import { useItemDrag } from "./ItemDrag"
+import { useDragContext } from "./ItemDrag"
 import { RARITY_PIECE, type ItemLook } from "./types"
 
 export interface ItemSlotProps {
@@ -38,7 +38,7 @@ export interface ItemSlotProps {
 export function ItemSlot({ item, place, size, selected = false, disabled = false, locked = false, fresh = false, empty, name, tip = true, hint, onClick, onHover, style }: ItemSlotProps) {
     const { metrics } = useArt()
     const screen = useScreen()
-    const drag = useItemDrag()
+    const drag = useDragContext()
     const window = useContext(WindowContext)
     const pointed = usePointing()
     const ref = useRef<any>(null)

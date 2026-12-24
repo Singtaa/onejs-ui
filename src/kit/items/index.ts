@@ -1,5 +1,5 @@
-export { ItemDrag } from "./ItemDrag"
-export type { ItemDragProps } from "./ItemDrag"
+export { ItemDrag, useItemDrag } from "./ItemDrag"
+export type { ItemDragProps, ItemDragState } from "./ItemDrag"
 export { ItemDrop } from "./ItemDrop"
 export { ItemGrid } from "./ItemGrid"
 export type { ItemGridProps } from "./ItemGrid"

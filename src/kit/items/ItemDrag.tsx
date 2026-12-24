@@ -5,21 +5,29 @@ import { hitTest, OnTop, useScreen, type Box } from "../screen"
 import { ItemPicture } from "./ItemPicture"
 import type { ItemLook } from "./types"
 
-export interface ItemDragContext {
-    register: (place: string, ref: { current: any }) => () => void
-    start: (place: string, item: ItemLook, x: number, y: number) => void
-    move: (x: number, y: number) => void
-    end: (x: number, y: number) => void
-    cancel: () => void
+/** What is being dragged, for a place that draws its own answer to it. */
+export interface ItemDragState {
+    /** The place the held item came from. Null when nothing is held. */
     from: string | null
-    /** The slot the held item is over. */
+    /** The place the held item is over. */
     over: string | null
     /** Whether a place takes the item that is held. Undefined when nothing is held or it does not matter. */
     takes: (place: string) => boolean | undefined
 }
 
+export interface ItemDragContext extends ItemDragState {
+    register: (place: string, ref: { current: any }) => () => void
+    start: (place: string, item: ItemLook, x: number, y: number) => void
+    move: (x: number, y: number) => void
+    end: (x: number, y: number) => void
+    cancel: () => void
+}
+
 const DragContext = createContext<ItemDragContext | null>(null)
-export const useItemDrag = () => useContext(DragContext)
+/** All of the drag, for the kit's own slots. */
+export const useDragContext = () => useContext(DragContext)
+/** What is being dragged in the `ItemDrag` around this part. Null without one. */
+export const useItemDrag = (): ItemDragState | null => useContext(DragContext)
 
 export interface ItemDragProps {
     /** A slot's item was dropped on another slot. The names are the slots' `place`. */
