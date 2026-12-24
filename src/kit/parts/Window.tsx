@@ -3,7 +3,7 @@ import { View, type ViewStyle } from "onejs-react"
 import { Appear, Art, Glint, moveElement, Ornaments, padOf, useArt } from "../art"
 import { Icon } from "../icons"
 import { usePointerDrag } from "../drag"
-import { useScreen } from "../screen"
+import { useScreen, WindowContext } from "../screen"
 import { Press } from "./Press"
 import { Say } from "./Say"
 
@@ -54,8 +54,8 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
                 </View>
             ) : null}
             <View style={{ flexGrow: 1, flexShrink: 1, ...padOf(art.piece("window"), 16) }}>
-                {children}
-                {footer ? <View style={{ flexShrink: 0, marginTop: 12, flexDirection: "row", alignItems: "center" }}>{footer}</View> : null}
+                <WindowContext.Provider value={box}>{children}</WindowContext.Provider>
+                {footer ? <View style={{ flexShrink: 0, marginTop: "auto", paddingTop: 12, flexDirection: "row", alignItems: "center" }}>{footer}</View> : null}
             </View>
             <Ornaments place="window" />
             {onClose ? (

@@ -9,7 +9,7 @@ export type PieceName =
     | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
     | "slot" | "slotCommon" | "slotUncommon" | "slotRare" | "slotEpic" | "slotLegendary" | "slotSelected"
     | "actionBar" | "keycap" | "badge" | "count" | "glint"
-    | "barFrame" | "barGround" | "barFill" | "barTip" | "barLabel" | "portrait" | "unitFrame" | "coin"
+    | "barFrame" | "barGround" | "barFill" | "barTip" | "barLabel" | "portrait" | "unitFrame" | "aura" | "coin"
     | "checkbox" | "checkboxOn" | "radio" | "radioOn" | "switch" | "switchOn" | "knob"
     | "rail" | "railFill" | "thumb" | "scrollRail" | "scrollThumb"
 

@@ -1,13 +1,13 @@
-import { useEffect, useRef } from "react"
+import { useContext, useEffect, useRef } from "react"
 import { View, type PointerEventData, type ViewStyle } from "onejs-react"
 import { Art, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { Icon, type IconName } from "../icons"
-import { useScreen } from "../screen"
+import { usePointing, useScreen, WindowContext } from "../screen"
 import { Press } from "../parts/Press"
 import { Count } from "./Count"
 import { ItemPicture } from "./ItemPicture"
-import { ItemTooltip } from "./ItemTooltip"
+import { ItemCards, NameCard } from "./ItemTooltip"
 import { useItemDrag } from "./ItemDrag"
 import { RARITY_PIECE, type ItemLook } from "./types"
 
@@ -23,6 +23,8 @@ export interface ItemSlotProps {
     fresh?: boolean
     /** What belongs here, shown faintly while it is empty. */
     empty?: IconName
+    /** What belongs here, in words: shown when the player points at it while it is empty. */
+    name?: string
     /** Show the item's card on hover and focus. Default true. */
     tip?: boolean
     /** The card's last line: what a click does. */
@@ -33,23 +35,32 @@ export interface ItemSlotProps {
 }
 
 /** One place for an item. */
-export function ItemSlot({ item, place, size, selected = false, disabled = false, locked = false, fresh = false, empty, tip = true, hint, onClick, onHover, style }: ItemSlotProps) {
+export function ItemSlot({ item, place, size, selected = false, disabled = false, locked = false, fresh = false, empty, name, tip = true, hint, onClick, onHover, style }: ItemSlotProps) {
     const { metrics } = useArt()
     const screen = useScreen()
     const drag = useItemDrag()
+    const window = useContext(WindowContext)
+    const pointed = usePointing()
     const ref = useRef<any>(null)
     const side = size ?? metrics.slot
     const has = item !== null && item !== undefined && !locked
     const register = drag?.register
     useEffect(() => place === undefined ? undefined : register?.(place, ref), [place, register])
 
-    const show = () => { onHover?.(); if (has && tip) screen.showTip(ref.current, <ItemTooltip item={item} hint={hint} />) }
-    const hide = () => screen.hideTip(ref.current)
+    const show = () => {
+        onHover?.()
+        if (has) pointed.on(ref.current, item)
+        else pointed.off(ref.current)
+        if (tip && has) screen.showTip(ref.current, <ItemCards item={item} hint={hint} />, window?.current)
+        else if (tip && name !== undefined && !locked) screen.showTip(ref.current, <NameCard name={name} />)
+        else screen.hideTip(ref.current)
+    }
+    const hide = () => { screen.hideTip(ref.current); pointed.off(ref.current) }
     // The card follows the item: a slot that is emptied or refilled under the pointer.
     const shown = useRef(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => { if (shown.current) { if (has) show(); else hide() } }, [item, hint])
-    useEffect(() => () => screen.hideTip(ref.current), [screen])
+    useEffect(() => { if (shown.current) show() }, [item, hint])
+    useEffect(() => { const slot = ref.current; return () => { screen.hideTip(slot); pointed.off(slot) } }, [screen, pointed])
 
     const dragged = useRef(false)
     const pull = usePointerDrag(ref, {
@@ -59,6 +70,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
         onEnd: (e, moved) => { if (moved) drag?.end(e.x, e.y) },
     })
     // A press that empties the slot still has to let go of the pointer, so only its start asks for an item.
+    const takes = place === undefined ? undefined : drag?.takes(place)
     const movable = drag !== null && place !== undefined && has && !disabled
 
     return (
@@ -73,7 +85,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             onPointerDown={(e) => { dragged.current = false; if (movable) pull.onPointerDown(e) }}
             onPointerEnter={() => { shown.current = true; if (drag?.from == null) show() }}
             onPointerLeave={() => { shown.current = false; hide() }}
-            style={{ width: side, height: side, ...style }}
+            style={{ width: side, height: side, ...(takes === false ? { opacity: 0.35 } : null), ...style }}
         >
             {has ? (
                 <ItemPicture item={item} size={side * 0.82} style={drag?.from === place && place !== undefined ? { opacity: 0.3 } : disabled ? { opacity: 0.4 } : undefined} />
@@ -84,7 +96,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             ) : null}
             {has && item.count !== undefined && item.count > 1 ? <Count of={item.count} side={side} /> : null}
             {fresh && has ? <View pickingMode="Ignore" style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16 }}><Art name="badge" round={8} /></View> : null}
-            {selected ? <Art name="slotSelected" /> : null}
+            {selected || takes ? <Art name="slotSelected" /> : null}
         </Press>
     )
 }

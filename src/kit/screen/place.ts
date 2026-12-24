@@ -9,8 +9,19 @@ export function fitScreen(width: number, height: number): { width: number; heigh
     return { width: width / scale, height: height / scale, scale }
 }
 
-/** Where a tip goes beside its anchor: to the right, or the left if there is no room, and always on screen. */
-export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, gap = 12, edge = 8): { x: number; y: number } {
+/**
+ * Where a tip goes: outside the window the anchor is in, on the nearer side with room, so it does not hide what is
+ * beside the anchor. Without a window or that room it goes beside the anchor, right, then left, then above.
+ */
+export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, gap = 12, edge = 8): { x: number; y: number } {
+    if (window) {
+        const y = Math.max(edge, Math.min(anchor.y, screen.height - tip.height - edge))
+        const middle = anchor.x + anchor.width / 2
+        const sides = [window.x + window.width + gap, window.x - gap - tip.width]
+        if (middle - window.x < window.x + window.width - middle) sides.reverse()
+        const x = sides.find((at) => at >= edge && at + tip.width <= screen.width - edge)
+        if (x !== undefined) return { x, y }
+    }
     const right = anchor.x + anchor.width + gap
     const left = anchor.x - gap - tip.width
     const fitsRight = right + tip.width <= screen.width - edge

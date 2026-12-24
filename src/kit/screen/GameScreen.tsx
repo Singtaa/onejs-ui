@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
 import { Portal, View, type ViewStyle } from "onejs-react"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box } from "./place"
@@ -13,13 +13,60 @@ export interface ScreenSpace {
     tall: boolean
     /** Turns a position or box from an event or `worldBound` into this space. */
     toUnits: (box: Box) => Box
-    /** Shows a tip beside an element until `hideTip` is called with the same element. */
-    showTip: (anchor: any, tip: ReactNode) => void
+    /** Shows a tip beside an element until `hideTip` is called with the same element. With the `window` it is in, the tip stays outside that. */
+    showTip: (anchor: any, tip: ReactNode, window?: any) => void
     hideTip: (anchor: any) => void
 }
 
+/** What the kit says by itself. */
+export interface KitWords {
+    /** Over the card of what is worn in an item's place, and in that card's place when it is empty. */
+    worn: string
+    nothingWorn: string
+    /** Over what changes if the player wears it. */
+    ifWorn: string
+    /** In a shop's row when the player has too little. */
+    short: (missing: number) => string
+}
+
+const WORDS: KitWords = { worn: "Worn now", nothingWorn: "Nothing worn there", ifWorn: "If you wear this", short: (missing) => `You need ${missing.toLocaleString("en-US")} more` }
+const WordsContext = createContext(WORDS)
+export const useWords = () => useContext(WordsContext)
+
+/** The window a part is in. */
+export const WindowContext = createContext<RefObject<any> | null>(null)
+
+interface ItemSigns { name: string; rarity?: string; count?: number; price?: number; stats?: readonly { label: string; value: string | number; change?: number }[] }
+const signs = ({ name, rarity, count, price, stats }: ItemSigns) => [name, rarity, count, price, ...(stats ?? []).flatMap((stat) => [stat.label, stat.value, stat.change])].join("|")
+
+/** The item under the pointer or the focus, wherever it is on the screen. */
+function pointing() {
+    let now: { anchor: any; item: ItemSigns } | null = null
+    const heard = new Set<() => void>()
+    const say = () => heard.forEach((tell) => tell())
+    return {
+        on: (anchor: any, item: ItemSigns) => {
+            // Slots are given a new item object on every render. Only a real change is news, or a screen that listens above its slots never rests.
+            if (now?.anchor === anchor && signs(now!.item) === signs(item)) return
+            now = { anchor, item }
+            say()
+        },
+        off: (anchor: any) => { if (now?.anchor === anchor) { now = null; say() } },
+        listen: (tell: () => void) => { heard.add(tell); return () => { heard.delete(tell) } },
+        item: () => now?.item ?? null,
+    }
+}
+const PointedContext = createContext(pointing())
+export const usePointing = () => useContext(PointedContext)
+
+/** The item the player points at, in any slot of the screen, or null: to show what it would change. */
+export function usePointed<T>(): T | null {
+    const pointed = usePointing()
+    return useSyncExternalStore(pointed.listen, pointed.item) as T | null
+}
+
 interface Layers { popup: any; drag: any }
-type TipState = { anchor: any; tip: ReactNode } | null
+type TipState = { anchor: any; tip: ReactNode; window?: any } | null
 
 const ScreenContext = createContext<ScreenSpace | null>(null)
 const LayerContext = createContext<Layers>({ popup: null, drag: null })
@@ -33,12 +80,14 @@ export interface GameScreenProps {
      * own scale mode do it. Default false.
      */
     fit?: boolean
+    /** The kit's own few words, for a game where things are fitted and not worn, or in another language. */
+    words?: Partial<KitWords>
     style?: ViewStyle
     children?: ReactNode
 }
 
 /** The root of a game's UI. Tips, dragged items and popups appear over what is in it. */
-export function GameScreen({ fit = false, style, children }: GameScreenProps) {
+export function GameScreen({ fit = false, words, style, children }: GameScreenProps) {
     const art = useArt()
     const box = useRef<any>(null)
     const inner = useRef<any>(null)
@@ -66,10 +115,12 @@ export function GameScreen({ fit = false, style, children }: GameScreenProps) {
             const origin = inner.current?.worldBound ?? { x: 0, y: 0 }
             return { x: (from.x - origin.x) / scale, y: (from.y - origin.y) / scale, width: from.width / scale, height: from.height / scale }
         },
-        showTip: (anchor, tip) => setTip.current(() => ({ anchor, tip })),
+        showTip: (anchor, tip, window) => setTip.current(() => ({ anchor, tip, window })),
         hideTip: (anchor) => setTip.current((now) => now?.anchor === anchor ? null : now),
     }), [width, height, scale])
     const layers = useMemo(() => ({ popup, drag }), [popup, drag])
+    const [pointed] = useState(pointing)
+    const said = useMemo(() => ({ ...WORDS, ...words }), [words])
     const font = art.font("body")
     const ready = size.width > 0 && size.height > 0
 
@@ -77,12 +128,16 @@ export function GameScreen({ fit = false, style, children }: GameScreenProps) {
         <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={wake} onNavigationSubmit={wake} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
             <ScreenContext.Provider value={space}>
                 <LayerContext.Provider value={layers}>
-                    <View ref={inner} style={{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: [0, 0], scale }}>
-                        {ready ? children : null}
-                        <View ref={setPopup} pickingMode="Ignore" style={FULL} />
-                        <TipLayer connect={setTip} />
-                        <View ref={setDrag} pickingMode="Ignore" style={FULL} />
-                    </View>
+                    <PointedContext.Provider value={pointed}>
+                        <WordsContext.Provider value={said}>
+                            <View ref={inner} style={{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: [0, 0], scale }}>
+                                {ready ? children : null}
+                                <View ref={setPopup} pickingMode="Ignore" style={FULL} />
+                                <TipLayer connect={setTip} />
+                                <View ref={setDrag} pickingMode="Ignore" style={FULL} />
+                            </View>
+                        </WordsContext.Provider>
+                    </PointedContext.Provider>
                 </LayerContext.Provider>
             </ScreenContext.Provider>
         </View>
@@ -94,12 +149,12 @@ function TipLayer({ connect }: { connect: { current: (change: (now: TipState) =>
     useLayoutEffect(() => { connect.current = setState }, [connect])
     return (
         <View pickingMode="Ignore" style={FULL}>
-            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor}>{state.tip}</PlacedTip>}
+            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor} window={state.window}>{state.tip}</PlacedTip>}
         </View>
     )
 }
 
-function PlacedTip({ anchor, children }: { anchor: any; children: ReactNode }) {
+function PlacedTip({ anchor, window, children }: { anchor: any; window?: any; children: ReactNode }) {
     const screen = useScreen()
     const { motion } = useArt()
     const box = useRef<any>(null)
@@ -108,7 +163,7 @@ function PlacedTip({ anchor, children }: { anchor: any; children: ReactNode }) {
         const size = box.current?.layout
         const bound = anchor?.worldBound
         if (!size || !bound || !(size.width > 0)) return
-        const next = placeTip(screen.toUnits(bound), size, screen)
+        const next = placeTip(screen.toUnits(bound), size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null)
         setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : next)
     }
     return (

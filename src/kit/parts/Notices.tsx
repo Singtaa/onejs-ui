@@ -44,7 +44,7 @@ export function NoticeCard({ title, text, picture, icon, rarity }: Notice) {
     return (
         <View pickingMode="Ignore" style={{ minWidth: 300, flexDirection: "row", alignItems: "center", ...padOf(art.piece("toast"), 12) }}>
             <Art name="toast" />
-            {picture !== undefined || icon ? <ItemPicture item={{ name: title, picture, icon }} size={44} style={{ marginRight: 12 }} /> : null}
+            {picture !== undefined || icon ? <ItemPicture item={{ name: title, picture, icon }} size={44} tone="fg" style={{ marginRight: 12 }} /> : null}
             <View pickingMode="Ignore">
                 <Say as="name" tone={rarity}>{title}</Say>
                 {text ? <Say as="small" tone="muted">{text}</Say> : null}

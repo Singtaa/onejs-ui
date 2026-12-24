@@ -5,7 +5,7 @@ import { withKitTokens } from "../../theme/kitTokens"
 import { ICONS, type IconName, type IconShape } from "./paths"
 import { tracePath } from "./draw"
 
-export type IconTone = "fg" | "muted" | "accent" | "onTitle" | "onInset" | "onSlot" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected" | "onTooltip"
+export type IconTone = "fg" | "muted" | "accent" | "onTitle" | "onInset" | "onSlot" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected" | "onTooltip" | "gain" | "loss"
 
 export interface IconProps {
     name: IconName

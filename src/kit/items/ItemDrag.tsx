@@ -12,6 +12,8 @@ export interface ItemDragContext {
     end: (x: number, y: number) => void
     cancel: () => void
     from: string | null
+    /** Whether a place takes the item that is held. Undefined when nothing is held or it does not matter. */
+    takes: (place: string) => boolean | undefined
 }
 
 const DragContext = createContext<ItemDragContext | null>(null)
@@ -22,19 +24,21 @@ export interface ItemDragProps {
     onMove: (from: string, to: string) => void
     /** Dropped where there is no slot. */
     onDropOutside?: (from: string) => void
+    /** Whether a place takes what is held: those that do light up, the others go dim. Undefined leaves a slot as it is. */
+    fits?: (from: string, to: string) => boolean | undefined
     children?: ReactNode
 }
 
 /** Lets items be dragged between the `ItemSlot`s inside it that have a `place`. */
-export function ItemDrag({ onMove, onDropOutside, children }: ItemDragProps) {
+export function ItemDrag({ onMove, onDropOutside, fits, children }: ItemDragProps) {
     const screen = useScreen()
     const { metrics } = useArt()
     const slots = useRef(new Map<string, { current: any }>())
     const ghost = useRef<any>(null)
     const at = useRef({ x: 0, y: 0 })
     const [held, setHeld] = useState<{ place: string; item: ItemLook } | null>(null)
-    const live = useRef({ onMove, onDropOutside, held })
-    useEffect(() => { live.current = { onMove, onDropOutside, held } })
+    const live = useRef({ onMove, onDropOutside, fits, held })
+    useEffect(() => { live.current = { onMove, onDropOutside, fits, held } })
 
     const size = metrics.slot
     const put = useCallback((x: number, y: number) => {
@@ -45,6 +49,7 @@ export function ItemDrag({ onMove, onDropOutside, children }: ItemDragProps) {
 
     const drag = useMemo<ItemDragContext>(() => ({
         from: held?.place ?? null,
+        takes: (place) => held === null || place === held.place ? undefined : live.current.fits?.(held.place, place),
         register: (place, ref) => {
             slots.current.set(place, ref)
             return () => { if (slots.current.get(place) === ref) slots.current.delete(place) }

@@ -27,6 +27,15 @@ test("a tip goes right, then left, then above", () => {
     assert.deepEqual(narrow, { x: 32, y: 288 })
 })
 
+test("a tip in a window goes outside it, on the nearer side with room", () => {
+    const window = { x: 600, y: 100, width: 500, height: 800 }
+    assert.deepEqual(placeTip({ x: 1000, y: 300, width: 64, height: 64 }, tip, screen, window), { x: 1112, y: 300 })
+    assert.equal(placeTip({ x: 620, y: 300, width: 64, height: 64 }, tip, screen, window).x, 288)
+    assert.equal(placeTip({ x: 20, y: 300, width: 64, height: 64 }, tip, screen, { ...window, x: 0 }).x, 512)
+    // No room on either side: beside the anchor, as without a window
+    assert.equal(placeTip({ x: 100, y: 300, width: 64, height: 64 }, tip, screen, { x: 0, y: 0, width: 1920, height: 1080 }).x, 176)
+})
+
 test("a tip never leaves the screen", () => {
     assert.equal(placeTip({ x: 100, y: 1040, width: 64, height: 64 }, tip, screen).y, 872)
 })

@@ -75,7 +75,7 @@ export function Aura({ picture, icon = "bolt", time, size = 36, style }: { pictu
     const face = typeof picture === "string" ? art.item(picture) : picture
     return (
         <View pickingMode="Ignore" style={{ width: size, height: size, flexShrink: 0, marginRight: 4, alignItems: "center", justifyContent: "center", ...style }}>
-            <Art name="slot" />
+            <Art name={art.has("aura") ? "aura" : "slot"} />
             {face ? <ItemPicture item={{ name: "", picture: face }} size={size * 0.8} /> : <Icon name={icon} size={size * 0.56} tone="onSlot" />}
             {cooling && time ? <CooldownShade time={time} size={size} inset={3} /> : null}
         </View>

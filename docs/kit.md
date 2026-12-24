@@ -19,17 +19,17 @@ import { royalTheme } from "./royalTheme"
 
 ## The root
 
-`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. It shows no focus ring until the player uses keys or a gamepad.
+`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. It shows no focus ring until the player uses keys or a gamepad. `words` changes the few words the kit says by itself, such as "Worn now", for another language or a game where parts are fitted.
 
-`OnTop` puts something of your own over everything. `useScreen()` gives the screen's size in units.
+`OnTop` puts something of your own over everything. `useScreen()` gives the screen's size in units. `usePointed()` gives the item the player points at in any slot, or null, so a character's numbers can show what it would change.
 
 ## Parts
 
 | Group | Parts |
 |---|---|
 | Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
-| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`), `ItemGrid`, `ItemDrag` around the slots that swap, `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemPicture`, `Currency`, `Price` |
-| Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura` |
+| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the rest), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
+| Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura`, `Stat` (a player's number: `next` shows 3 > 13, `text` and `from` say what it does and what gives it) |
 | Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |
 | Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
@@ -38,7 +38,12 @@ import { royalTheme } from "./royalTheme"
 | Words and signs | `Say` (`as` a role, `tone`), `Icon` (`ICONS` lists the names) |
 | For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `moveElement`, `padOf`, `useArt()` |
 
-An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `kind`, `stats`, `text`, `needs`, `price`. Your own item type can carry more.
+An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `slot` (where it is worn), `kind`, `use` (what it is for), `stats` (the main number first), `text`, `needs`, `price`, and `worn`, what the player has in its place now. Your own item type can carry more.
+
+- Every card has one order: name, place and kind, numbers, use, needs, a line of its own, what changes if it is worn, price.
+- With `worn` a second card stands beside it for each thing worn. An empty list says nothing is worn there. Leave it out for food and materials.
+- A card stands outside the window its slot is in, on the nearer side with room.
+- A row in `Shop` shows place and kind, or `use`, and the main number, with an arrow when it is better than what is worn. When `onBuy` gives back a reason, or the money is short, the row says so where the player pressed.
 
 A cooldown is `{ start: performance.now(), ms }`.
 
@@ -95,6 +100,7 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 | `metrics` | sizes in units, below. `fontStep` rounds the sizes of words a part sets, for a pixel font |
 | `titleMark` | goes before a title's words, such as `//` |
 | `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
+| `tones` | a look for words of one colour, by tone: a glow, an outline |
 | `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed; `glint`: `ms`, `ease` |
 | `barShape` | a fill in blocks: `step`, `gap`, `lean` |
 | `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot |
@@ -111,7 +117,7 @@ A name a theme leaves out is drawn flat from its tokens.
 | Frames | `window` `title` `glint` (a light that crosses a title as it opens and a main button under the pointer) `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
 | Buttons | `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
 | Slots | `slot` `slotCommon` `slotUncommon` `slotRare` `slotEpic` `slotLegendary` `slotSelected` |
-| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `barLabel` (behind the words; a bar in blocks gets a plain plate without it) `portrait` `coin` `keycap` `badge` `count` (behind how many, on a slot) |
+| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `barLabel` (behind the words; a bar in blocks gets a plain plate without it) `portrait` `aura` (a round or small box for `Aura`; `slot` without it) `coin` `keycap` `badge` `count` (behind how many, on a slot) |
 | Controls | `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
 
 ```ts

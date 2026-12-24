@@ -13,19 +13,26 @@ export interface ItemLook {
     icon?: IconName
     rarity?: Rarity
     count?: number
-    /** One line under the name: "One-handed sword". */
+    /** Where it is worn: "Head", "Main hand". */
+    slot?: string
+    /** What it is: "Longsword", "Food". */
     kind?: string
+    /** What it is for, in a few words, when its numbers do not say it: "For the anvil". Shown in a shop's row and on the card. */
+    use?: string
+    /** Its numbers, the main one first: a shop's row shows that one. A value of 0 shows only as a change. */
     stats?: readonly ItemStat[]
     text?: string
     /** What it takes to use it, and whether the player has that. */
     needs?: readonly { text: string; met: boolean }[]
     price?: number
+    /** What the player has in its place now: each gets its own card beside this one. An empty list says nothing is worn there. Leave it out for what is not worn. */
+    worn?: readonly ItemLook[]
 }
 
 export interface ItemStat {
     label: string
     value: string | number
-    /** Better or worse than what is worn now. Shown after the value. */
+    /** How much it goes up or down if the player wears this. Comes last on the card, and a main number that goes up has an arrow in the shop. */
     change?: number
 }
 
