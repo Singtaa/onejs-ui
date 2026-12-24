@@ -17,9 +17,11 @@ import { royalTheme } from "./royalTheme"
 </ThemeProvider>
 ```
 
+A screen needs only `react` and `onejs-ui`: `View`, `useFrame` and `useDrawing` of onejs-react come with the kit, so the same file runs in a Unity app and in an OJPlay cart.
+
 ## The root
 
-`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. Say how many units `wide` your layout is when it needs more than 1440, and a window with less room gets it smaller. It shows no focus ring until the player uses keys or a gamepad. `words` changes the few words the kit says by itself, such as "Worn now", for another language or a game where parts are fitted.
+`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window, in Unity and in an OJPlay cart. Without it the panel's own scale mode decides. Say how many units `wide` your layout is when it needs more than 1440, and a window with less room gets it smaller. It shows no focus ring until the player uses keys or a gamepad. `words` changes the few words the kit says by itself, such as "Worn now", for another language or a game where parts are fitted.
 
 `OnTop` puts something of your own over everything. `useScreen()` gives the screen's size in units. `usePointed()` gives the item the player points at in any slot, or null, so a character's numbers can show what it would change.
 

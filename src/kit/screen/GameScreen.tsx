@@ -91,9 +91,9 @@ const FULL: ViewStyle = { position: "absolute", left: 0, top: 0, right: 0, botto
 
 export interface GameScreenProps {
     /**
-     * Scale the units to the window, so a layout made at 1080p fits any size.
-     * Turn it on in an OJPlay cart. In Unity leave it off and let the panel's
-     * own scale mode do it. Default false.
+     * Scale the units to the window, so a layout made at 1080p fits any size,
+     * in Unity and in an OJPlay cart. Without it the panel's own scale mode
+     * decides. Default false.
      */
     fit?: boolean
     /** With `fit`: how many units across the layout needs in a wide window. One with less room gets it all smaller. Default 1440. */

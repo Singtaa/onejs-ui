@@ -1,4 +1,7 @@
 /** The game kit: windows, items, bars and controls that a theme draws in its own art. See docs/kit.md. */
+// What a screen needs from onejs-react, so that it imports one package: an OJPlay cart has this one and not that one.
+export { View, useDrawing, useFrame } from "onejs-react"
+export type { Font, Texture, ViewStyle } from "onejs-react"
 export { Art, FocusRing, HOST_CLASS, Ornaments, Appear, Glint, moveElement, padOf, setArtLoader, useArt } from "./art"
 export type { ArtLoader, ArtPiece, ArtProps, BarShape, CooldownLook, Entrance, KitMetrics, KitMotion, LoadedArt, Ornament, OrnamentPlace, PieceName, Sides, TextRole, ThemeArt, ThemeSigns, Trim } from "./art"
 export { Icon, ICONS } from "./icons"
