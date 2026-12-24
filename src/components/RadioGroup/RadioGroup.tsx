@@ -68,8 +68,8 @@ export type RadioGroupProps = RadioGroupOptionsProps | RadioGroupChoicesProps
  */
 export function RadioGroup(props: RadioGroupProps) {
   const art = useArt()
-  if (art.has("radio")) return props.options ? <ArtOptions {...props} /> : <ArtChoices {...(props as RadioGroupChoicesProps)} />
-  return props.options ? <OptionsRadioGroup {...props} /> : <ChoicesRadioGroup {...(props as RadioGroupChoicesProps)} />
+  if (art.has("radio")) return props.options ? <ArtOptions {...(props as RadioGroupOptionsProps)} /> : <ArtChoices {...(props as RadioGroupChoicesProps)} />
+  return props.options ? <OptionsRadioGroup {...(props as RadioGroupOptionsProps)} /> : <ChoicesRadioGroup {...(props as RadioGroupChoicesProps)} />
 }
 
 function ArtOptions({ options, value, defaultValue, onChange, disabled }: RadioGroupOptionsProps) {

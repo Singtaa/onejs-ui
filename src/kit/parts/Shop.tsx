@@ -86,7 +86,7 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
     const pointing = usePointing()
     const [pointed, setPointed] = useState(false)
     const purchase = () => {
-        const reason = onBuy() ?? (price > have ? words.short(price - have) : null)
+        const reason = (onBuy() as string | undefined) ?? (price > have ? words.short(price - have) : null)
         if (timer.current !== undefined) clearTimeout(timer.current)
         setRefused(reason)
         if (reason !== null) timer.current = setTimeout(() => setRefused(null), 2200)

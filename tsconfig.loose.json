@@ -1,0 +1,11 @@
+{
+  "//": "The source as an OJPlay cart compiles it (onejs-play/build/cart-types.mjs): strict off and ES2020. A union narrowed by its fields compiles under strict and not here, so npm run typecheck runs both.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020"],
+    "types": ["node"],
+    "strict": false
+  },
+  "exclude": ["node_modules", "dist", "src/**/*.test.ts"]
+}

@@ -1,3 +1,4 @@
+/// <reference path="./uss-modules.d.ts" />
 // Theme
 export {
   applyTheme,

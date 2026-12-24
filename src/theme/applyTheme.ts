@@ -2,6 +2,11 @@ import type { ThemeTokens } from "./tokens"
 import { resolveTheme } from "./registry"
 import { withKitTokens } from "./kitTokens"
 
+// OneJS's runtime installs these, and a cart's types do not have them.
+declare const __root: any
+declare function compileStyleSheet(uss: string, name?: string): boolean
+declare function removeStyleSheet(name: string): boolean
+
 const ROOT_CLASS = "ojs-root"
 const SHEET_NAME = "ojs-theme"
 

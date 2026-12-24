@@ -159,7 +159,7 @@ Open `Select` and `DropdownMenu` menus take Arrow, Home, End, Enter and Escape (
 ## Development
 
 ```bash
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # strict, and as an OJPlay cart compiles it
 npm test            # node --test over src/**/*.test.ts
 npm run lint        # ESLint
 ```
