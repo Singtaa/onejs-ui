@@ -1,4 +1,5 @@
 import type { ViewStyle } from "onejs-react"
+import type { IconName } from "../icons/paths"
 
 /** One number for all four sides, or `[top, right, bottom, left]`. */
 export type Sides = number | readonly [number, number, number, number]
@@ -55,7 +56,7 @@ export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" |
 
 /** What words stand on, or what they say: each has its colour in the theme. */
 export type SayTone =
-    | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected"
+    | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onTabSelected" | "onSelected"
     | "onTooltip" | "onTooltipMuted" | "onTooltipGain" | "onTooltipLoss"
     | "onTooltipUncommon" | "onTooltipRare" | "onTooltipEpic" | "onTooltipLegendary" | "onBar" | "gain" | "loss" | "common" | "uncommon" | "rare" | "epic" | "legendary"
 
@@ -169,6 +170,20 @@ export interface ThemeArt {
     cooldown?: Partial<CooldownLook>
     /** Item pictures by name, for `ItemSlot` and friends. */
     items?: Readonly<Record<string, string>>
+    signs?: ThemeSigns
+}
+
+/** The theme's own signs, in place of the kit's lines. */
+export interface ThemeSigns {
+    /** A picture for each sign, white on clear: a part gives it the colour of its words. A name left out keeps its lines. */
+    pictures: Partial<Record<IconName, string>>
+    /** How wide a picture is, in units. A `crisp` theme's signs are only drawn at whole multiples of it. Default 24. */
+    size?: number
+}
+
+/** How large a sign's picture is drawn. Whole multiples keep a crisp one's pixels square, so it may be a little larger or smaller than asked for. */
+export function signSize(asked: number, own: number, crisp: boolean): number {
+    return crisp ? Math.max(1, Math.ceil(asked / own - 0.5)) * own : asked
 }
 
 /** The shade over a slot that is not ready. */
@@ -220,5 +235,6 @@ export function pictureNames(art: ThemeArt): string[] {
     }
     for (const list of Object.values(art.ornaments ?? {})) for (const ornament of list) names.add(ornament.image)
     for (const name of Object.values(art.items ?? {})) names.add(name)
+    for (const name of Object.values(art.signs?.pictures ?? {})) names.add(name)
     return [...names]
 }

@@ -1,24 +1,27 @@
 import { View, type ViewStyle } from "onejs-react"
 import { Art, padOf, useArt } from "../art"
 import { Icon } from "../icons"
-import { Say, type SayTone } from "./Say"
+import { Say, type SayProps, type SayTone } from "./Say"
 
 export interface PriceProps {
     amount: number
     /** What the player has. The price turns to the loss colour when it is not enough. */
     have?: number
     tone?: SayTone
+    /** The number's role. Default `number`. */
+    as?: SayProps["as"]
+    /** The coin's. */
     size?: number
     style?: ViewStyle
 }
 
 /** A coin and a number. */
-export function Price({ amount, have, tone = "onInset", size = 20, style }: PriceProps) {
+export function Price({ amount, have, tone = "onInset", as = "number", size = 20, style }: PriceProps) {
     const short = have !== undefined && have < amount
     return (
         <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, ...style }}>
             <Coin size={size} />
-            <Say as="number" tone={short ? "loss" : tone} style={{ marginLeft: 6, flexShrink: 0 }}>{amount.toLocaleString("en-US")}</Say>
+            <Say as={as} tone={short ? "loss" : tone} style={{ marginLeft: 6, flexShrink: 0 }}>{amount.toLocaleString("en-US")}</Say>
         </View>
     )
 }

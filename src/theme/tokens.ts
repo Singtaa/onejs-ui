@@ -230,6 +230,8 @@ export interface ThemeTokens {
   onButton?: string
   /** Text on tabs that are not chosen. Falls back to `onButton`. */
   onTab?: string
+  /** Text on the chosen tab. Falls back to `onSelected`. */
+  onTabSelected?: string
   /** Falls back to `overlay`. */
   tooltipBg?: string
   /** Falls back to `fg`. */

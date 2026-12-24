@@ -29,6 +29,7 @@ export function withKitTokens(theme: ThemeTokens): ThemeTokens {
         onSelected: theme.onSelected ?? theme.onPrimary,
         onButton,
         onTab: theme.onTab ?? onButton,
+        onTabSelected: theme.onTabSelected ?? theme.onSelected ?? theme.onPrimary,
         tooltipBg: theme.tooltipBg ?? theme.overlay,
         onTooltip: theme.onTooltip ?? theme.fg,
         onTooltipMuted: theme.onTooltipMuted ?? theme.fgMuted,

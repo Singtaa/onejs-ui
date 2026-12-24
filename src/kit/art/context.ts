@@ -1,7 +1,8 @@
 import { createContext, useContext } from "react"
+import type { IconName } from "../icons/paths"
 import type { Font, Texture, ViewStyle } from "onejs-react"
 import { getFont, getPicture } from "./loader"
-import { DEFAULT_COOLDOWN, DEFAULT_METRICS, DEFAULT_MOTION, type ArtPiece, type BarShape, type CooldownLook, type KitMetrics, type KitMotion, type Ornament, type OrnamentPlace, type PieceName, type SayTone, type TextRole, type ThemeArt } from "./types"
+import { DEFAULT_COOLDOWN, DEFAULT_METRICS, DEFAULT_MOTION, signSize, type ArtPiece, type BarShape, type CooldownLook, type KitMetrics, type KitMotion, type Ornament, type OrnamentPlace, type PieceName, type SayTone, type TextRole, type ThemeArt } from "./types"
 
 /** The active theme's art, loaded. */
 export interface LoadedArt {
@@ -11,6 +12,8 @@ export interface LoadedArt {
     picture: (name: string | undefined) => Texture | undefined
     /** An item's picture, by the name the theme gives it. */
     item: (name: string) => Texture | undefined
+    /** The theme's own picture of a sign, and how large to draw it when a part asks for `size`. */
+    sign: (name: IconName, size: number) => { picture: Texture; size: number } | undefined
     font: (role: TextRole) => Font | undefined
     text: (role: TextRole) => ViewStyle | undefined
     tone: (tone: SayTone) => ViewStyle | undefined
@@ -35,6 +38,10 @@ export function describeArt(art: ThemeArt | undefined): LoadedArt {
         has: (name) => usable(name) !== undefined,
         picture,
         item: (name) => picture(art?.items?.[name]),
+        sign: (name, size) => {
+            const own = picture(art?.signs?.pictures[name])
+            return own && { picture: own, size: signSize(size, art?.signs?.size ?? 24, art?.crisp ?? false) }
+        },
         font: (role) => {
             const kind = role === "head" ? "title" : role === "count" ? "number" : role === "tab" ? "button" : undefined
             const name = art?.fonts?.[role] ?? (kind && art?.fonts?.[kind]) ?? art?.fonts?.body

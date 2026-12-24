@@ -1,6 +1,6 @@
 /** The game kit: windows, items, bars and controls that a theme draws in its own art. See docs/kit.md. */
 export { Art, FocusRing, HOST_CLASS, Ornaments, Appear, Glint, moveElement, padOf, setArtLoader, useArt } from "./art"
-export type { ArtLoader, ArtPiece, ArtProps, BarShape, CooldownLook, Entrance, KitMetrics, KitMotion, LoadedArt, Ornament, OrnamentPlace, PieceName, Sides, TextRole, ThemeArt, Trim } from "./art"
+export type { ArtLoader, ArtPiece, ArtProps, BarShape, CooldownLook, Entrance, KitMetrics, KitMotion, LoadedArt, Ornament, OrnamentPlace, PieceName, Sides, TextRole, ThemeArt, ThemeSigns, Trim } from "./art"
 export { Icon, ICONS } from "./icons"
 export type { IconName, IconProps, IconTone } from "./icons"
 export { GameScreen, OnTop, usePointed, useScreen } from "./screen"

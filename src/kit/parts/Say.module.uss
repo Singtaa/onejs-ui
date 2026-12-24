@@ -24,6 +24,7 @@
 .onPrimary { color: var(--ojs-on-primary); }
 .onDanger { color: var(--ojs-on-danger); }
 .onTab { color: var(--ojs-on-tab); }
+.onTabSelected { color: var(--ojs-on-tab-selected); }
 .onSelected { color: var(--ojs-on-selected); }
 .onTooltip { color: var(--ojs-on-tooltip); }
 .onTooltipMuted { color: var(--ojs-on-tooltip-muted); }
