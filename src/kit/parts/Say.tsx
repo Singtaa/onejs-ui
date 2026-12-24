@@ -6,7 +6,8 @@ import styles from "./Say.module.uss"
 
 export type SayTone =
     | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected"
-    | "onTooltip" | "onTooltipMuted" | "onBar" | "gain" | "loss" | "common" | "uncommon" | "rare" | "epic" | "legendary"
+    | "onTooltip" | "onTooltipMuted" | "onTooltipGain" | "onTooltipLoss"
+    | "onTooltipUncommon" | "onTooltipRare" | "onTooltipEpic" | "onTooltipLegendary" | "onBar" | "gain" | "loss" | "common" | "uncommon" | "rare" | "epic" | "legendary"
 
 export interface SayProps {
     /** What the words are for. The theme gives each role its font, size and outline. Default `label`. */

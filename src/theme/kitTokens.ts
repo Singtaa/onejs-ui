@@ -7,8 +7,17 @@ import type { ThemeTokens } from "./tokens"
  */
 export function withKitTokens(theme: ThemeTokens): ThemeTokens {
     const onButton = theme.onButton ?? theme.fg
+    const own = {
+        uncommon: theme.uncommon ?? "#4fae5a",
+        rare: theme.rare ?? "#3f86e0",
+        epic: theme.epic ?? "#9a5be0",
+        legendary: theme.legendary ?? "#ee9329",
+        gain: theme.gain ?? theme.success,
+        loss: theme.loss ?? theme.danger,
+    }
     return {
         ...theme,
+        ...own,
         titleBg: theme.titleBg ?? theme.surfaceRaised,
         onTitle: theme.onTitle ?? theme.fg,
         inset: theme.inset ?? theme.bg,
@@ -22,16 +31,16 @@ export function withKitTokens(theme: ThemeTokens): ThemeTokens {
         onTooltipMuted: theme.onTooltipMuted ?? theme.fgMuted,
         onBar: theme.onBar ?? "#ffffff",
         common: theme.common ?? "#9aa1ab",
-        uncommon: theme.uncommon ?? "#4fae5a",
-        rare: theme.rare ?? "#3f86e0",
-        epic: theme.epic ?? "#9a5be0",
-        legendary: theme.legendary ?? "#ee9329",
+        onTooltipGain: theme.onTooltipGain ?? own.gain,
+        onTooltipLoss: theme.onTooltipLoss ?? own.loss,
+        onTooltipUncommon: theme.onTooltipUncommon ?? own.uncommon,
+        onTooltipRare: theme.onTooltipRare ?? own.rare,
+        onTooltipEpic: theme.onTooltipEpic ?? own.epic,
+        onTooltipLegendary: theme.onTooltipLegendary ?? own.legendary,
         health: theme.health ?? "#d1414b",
         mana: theme.mana ?? "#3f7fdc",
         energy: theme.energy ?? "#e6b73a",
         xp: theme.xp ?? "#5bb65a",
         shield: theme.shield ?? "#dfe7ee",
-        gain: theme.gain ?? theme.success,
-        loss: theme.loss ?? theme.danger,
     }
 }

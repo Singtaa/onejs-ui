@@ -6,6 +6,8 @@ import styles from "./Art.module.uss"
 
 /** Class for an element whose `Art` answers hover, press and the focus ring. */
 export const HOST_CLASS = styles.host
+/** Class for a root that shows no focus ring yet. */
+export const QUIET_CLASS = styles.quiet
 export const PRESSED_CLASS = styles.pressed
 
 const FLAT: Partial<Record<PieceName, string>> = {

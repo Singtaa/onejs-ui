@@ -27,7 +27,7 @@ export function ItemGrid<T extends ItemLook>({ items, columns, name, selected, o
     const { slotGap } = art.metrics
     const rows = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) => items.slice(row * columns, (row + 1) * columns))
     return (
-        <View style={{ alignSelf: "flex-start", ...(framed ? padOf(art.piece("inset"), 12) : null), ...style }}>
+        <View style={{ alignItems: "center", ...(framed ? padOf(art.piece("inset"), 12) : null), ...style }}>
             {framed ? <Art name="inset" /> : null}
             {rows.map((line, row) => (
                 <View key={row} style={{ flexDirection: "row", marginTop: row === 0 ? 0 : slotGap }}>

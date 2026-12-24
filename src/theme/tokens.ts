@@ -226,6 +226,13 @@ export interface ThemeTokens {
   onTooltip?: string
   /** Faint text on a tooltip. Falls back to `fgMuted`. */
   onTooltipMuted?: string
+  /** What a tooltip marks in colour, for a light tooltip that needs deeper ones. Each falls back to its own colour below. */
+  onTooltipGain?: string
+  onTooltipLoss?: string
+  onTooltipUncommon?: string
+  onTooltipRare?: string
+  onTooltipEpic?: string
+  onTooltipLegendary?: string
   /** Text on a bar, over both its fill and its ground. */
   onBar?: string
 

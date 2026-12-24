@@ -1,9 +1,13 @@
 import { View } from "onejs-react"
 import { Art, Ornaments, padOf, useArt } from "../art"
-import { Say } from "../parts/Say"
+import { Say, type SayTone } from "../parts/Say"
 import { Price } from "../parts/Currency"
 import { Divider } from "../parts/Divider"
-import type { ItemLook } from "./types"
+import type { ItemLook, Rarity } from "./types"
+
+const RARITY_TONE: Record<Rarity, SayTone> = {
+    common: "onTooltip", uncommon: "onTooltipUncommon", rare: "onTooltipRare", epic: "onTooltipEpic", legendary: "onTooltipLegendary",
+}
 
 export interface ItemTooltipProps {
     item: ItemLook
@@ -18,7 +22,7 @@ export function ItemTooltip({ item, hint, width = 300 }: ItemTooltipProps) {
     return (
         <View pickingMode="Ignore" style={{ width, ...padOf(art.piece("tooltip"), 16) }}>
             <Art name="tooltip" />
-            <Say as="name" tone={item.rarity === undefined || item.rarity === "common" ? "onTooltip" : item.rarity} style={{ whiteSpace: "normal" }}>{item.name}</Say>
+            <Say as="name" tone={RARITY_TONE[item.rarity ?? "common"]} style={{ whiteSpace: "normal" }}>{item.name}</Say>
             {item.kind ? <Say as="small" tone="onTooltipMuted">{item.kind}</Say> : null}
             {item.stats?.length ? (
                 <View style={{ marginTop: 10 }}>
@@ -27,14 +31,14 @@ export function ItemTooltip({ item, hint, width = 300 }: ItemTooltipProps) {
                             <Say as="small" tone="onTooltip">{stat.label}</Say>
                             <View style={{ flexDirection: "row" }}>
                                 <Say as="small" tone="onTooltip">{stat.value}</Say>
-                                {stat.change ? <Say as="small" tone={stat.change > 0 ? "gain" : "loss"} style={{ marginLeft: 8 }}>{signed(stat.change)}</Say> : null}
+                                {stat.change ? <Say as="small" tone={stat.change > 0 ? "onTooltipGain" : "onTooltipLoss"} style={{ marginLeft: 8 }}>{signed(stat.change)}</Say> : null}
                             </View>
                         </View>
                     ))}
                 </View>
             ) : null}
             {item.text ? <Say as="small" tone="onTooltipMuted" style={{ marginTop: 10, whiteSpace: "normal" }}>{item.text}</Say> : null}
-            {item.needs?.map((need) => <Say key={need.text} as="small" tone={need.met ? "onTooltipMuted" : "loss"} style={{ marginTop: 6 }}>{need.text}</Say>)}
+            {item.needs?.map((need) => <Say key={need.text} as="small" tone={need.met ? "onTooltipMuted" : "onTooltipLoss"} style={{ marginTop: 6 }}>{need.text}</Say>)}
             {item.price !== undefined || hint ? (
                 <>
                     <Divider style={{ marginTop: 10, marginBottom: 8 }} />

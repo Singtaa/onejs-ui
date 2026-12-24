@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Portal, View, type ViewStyle } from "onejs-react"
-import { Appear, useArt } from "../art"
+import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box } from "./place"
 
 export interface ScreenSpace {
@@ -55,6 +55,9 @@ export function GameScreen({ fit = false, style, children }: GameScreenProps) {
         setSize((now) => now.width === width && now.height === height ? now : { width, height })
     }, [])
     useLayoutEffect(measure, [measure])
+    // The panel focuses the first control by itself. No ring until the player uses keys or a gamepad.
+    const [quiet, setQuiet] = useState(true)
+    const wake = quiet ? () => setQuiet(false) : undefined
 
     const { width, height, scale } = fit ? fitScreen(size.width, size.height) : { ...size, scale: 1 }
     const space = useMemo<ScreenSpace>(() => ({
@@ -71,7 +74,7 @@ export function GameScreen({ fit = false, style, children }: GameScreenProps) {
     const ready = size.width > 0 && size.height > 0
 
     return (
-        <View ref={box} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
+        <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={wake} onNavigationSubmit={wake} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
             <ScreenContext.Provider value={space}>
                 <LayerContext.Provider value={layers}>
                     <View ref={inner} style={{ position: "absolute", left: 0, top: 0, width, height, transformOrigin: [0, 0], scale }}>

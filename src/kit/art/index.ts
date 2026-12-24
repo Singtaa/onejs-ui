@@ -1,4 +1,4 @@
-export { Art, FocusRing, HOST_CLASS, PRESSED_CLASS, padOf } from "./Art"
+export { Art, FocusRing, HOST_CLASS, QUIET_CLASS, PRESSED_CLASS, padOf } from "./Art"
 export type { ArtProps } from "./Art"
 export { ArtContext, describeArt, useArt } from "./context"
 export type { LoadedArt } from "./context"

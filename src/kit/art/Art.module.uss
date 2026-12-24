@@ -41,6 +41,10 @@
     visibility: visible;
 }
 
+.quiet .host:global(.focus-ring) > .ring {
+    visibility: hidden;
+}
+
 /* Flat drawings, for a theme that has no picture of a piece. */
 .flat {
     background-color: var(--ojs-surface);

@@ -27,6 +27,12 @@
 .onSelected { color: var(--ojs-on-selected); }
 .onTooltip { color: var(--ojs-on-tooltip); }
 .onTooltipMuted { color: var(--ojs-on-tooltip-muted); }
+.onTooltipGain { color: var(--ojs-on-tooltip-gain); }
+.onTooltipLoss { color: var(--ojs-on-tooltip-loss); }
+.onTooltipUncommon { color: var(--ojs-on-tooltip-uncommon); }
+.onTooltipRare { color: var(--ojs-on-tooltip-rare); }
+.onTooltipEpic { color: var(--ojs-on-tooltip-epic); }
+.onTooltipLegendary { color: var(--ojs-on-tooltip-legendary); }
 .onBar { color: var(--ojs-on-bar); }
 .gain { color: var(--ojs-gain); }
 .loss { color: var(--ojs-loss); }
