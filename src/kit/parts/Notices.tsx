@@ -46,8 +46,8 @@ export function NoticeCard({ title, text, picture, icon, rarity }: Notice) {
             <Art name="toast" />
             {picture !== undefined || icon ? <ItemPicture item={{ name: title, picture, icon }} size={44} style={{ marginRight: 12 }} /> : null}
             <View pickingMode="Ignore">
-                <Say as="name" tone={rarity && rarity !== "common" ? rarity : "onTooltip"}>{title}</Say>
-                {text ? <Say as="small" tone="onTooltipMuted">{text}</Say> : null}
+                <Say as="name" tone={rarity}>{title}</Say>
+                {text ? <Say as="small" tone="muted">{text}</Say> : null}
             </View>
             <Ornaments place="toast" />
         </View>

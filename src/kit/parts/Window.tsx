@@ -43,7 +43,7 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
                 <View
                     ref={bar}
                     {...(draggable ? drag : null)}
-                    style={{ height: metrics.title, marginTop: -metrics.titleRise, marginLeft: metrics.titleInset, marginRight: metrics.titleInset, flexShrink: 0, justifyContent: "center" }}
+                    style={{ height: metrics.title, marginTop: -metrics.titleRise, marginLeft: metrics.titleInset, marginRight: metrics.titleInset + (onClose ? metrics.titleEnd : 0), flexShrink: 0, justifyContent: "center" }}
                 >
                     <Art name="title" />
                     <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", justifyContent: metrics.titleAlign === "left" ? "flex-start" : "center", ...padOf(art.piece("title"), 0) }}>

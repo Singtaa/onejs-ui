@@ -12,3 +12,4 @@
     --unity-cursor-color: var(--ojs-on-inset);
     --unity-selection-color: var(--ojs-selected);
 }
+.empty :global(.unity-base-text-field__input) { color: var(--ojs-fg-muted); }

@@ -64,7 +64,7 @@ export function Table<Row extends { id: string }>({ columns, rows, selected, onS
                 {columns.map((column) => (
                     <View key={column.key} style={cell(column)}>
                         {column.sort ? (
-                            <Press art="row" still onClick={() => setSort((now) => ({ key: column.key, down: now?.key === column.key ? !now.down : true }))} style={{ height: 32, paddingLeft: 4, paddingRight: 4 }}>
+                            <Press art="row" still onClick={() => setSort((now) => ({ key: column.key, down: now?.key === column.key ? !now.down : true }))} style={{ height: 32, marginLeft: -4, marginRight: -4, paddingLeft: 4, paddingRight: 4 }}>
                                 <Say as="small" tone={sort?.key === column.key ? "accent" : "muted"}>{column.label}</Say>
                                 {sort?.key === column.key ? <Icon name={sort.down ? "down" : "up"} size={14} tone="accent" style={{ marginLeft: 4 }} /> : null}
                             </Press>

@@ -17,7 +17,7 @@
 .tab { font-size: 18px; -unity-text-align: middle-center; }
 
 .muted { color: var(--ojs-fg-muted); }
-.accent { color: var(--ojs-selected); }
+.accent { color: var(--ojs-accent); }
 .onTitle { color: var(--ojs-on-title); }
 .onInset { color: var(--ojs-on-inset); }
 .onButton { color: var(--ojs-on-button); }

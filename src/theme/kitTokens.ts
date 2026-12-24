@@ -23,6 +23,7 @@ export function withKitTokens(theme: ThemeTokens): ThemeTokens {
         inset: theme.inset ?? theme.bg,
         onInset: theme.onInset ?? theme.fg,
         selected: theme.selected ?? theme.primary,
+        accent: theme.accent ?? theme.selected ?? theme.primary,
         onSelected: theme.onSelected ?? theme.onPrimary,
         onButton,
         onTab: theme.onTab ?? onButton,

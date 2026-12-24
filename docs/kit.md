@@ -1,77 +1,148 @@
 # The game kit
 
-One set of game parts. Every theme draws all of them in its own art. A theme with no art still works: each part draws itself flat from the colour tokens.
+One set of game parts. Every theme draws all of them in its own art, and a theme with no art still works: each part draws itself flat from the colour tokens.
+
+The names on this page are settled. Themes, demos and pages build on them.
+
+```tsx
+import { ThemeProvider, GameScreen, Window, ItemGrid, Currency } from "onejs-ui"
+import { royalTheme } from "./royalTheme"
+
+<ThemeProvider theme={royalTheme}>
+    <GameScreen>
+        <Window title="Bag" onClose={close} footer={<Currency amount={1250} />}>
+            <ItemGrid items={bag} columns={5} selected={chosen} onSelect={setChosen} />
+        </Window>
+    </GameScreen>
+</ThemeProvider>
+```
+
+## The root
+
+`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. It shows no focus ring until the player uses keys or a gamepad.
+
+`OnTop` puts something of your own over everything. `useScreen()` gives the screen's size in units.
 
 ## Parts
 
-| Group | Parts | New |
-|---|---|---|
-| **Frames** | `Window` (title, crest, close, drag, footer), `Panel` (plain, inset, raised), `Tabs` (top, side), `Banner`, `Divider`, `ScrollArea` | all but Divider |
-| **Items** | `ItemSlot` (rarity, count, locked, new), `ItemGrid` (drag, swap, arrow keys), `ItemTooltip`, `Currency`, `Price` | all |
-| **Status** | `Bar` (health, mana, energy, XP, cast; smooth or in steps; a trail after a hit), `Portrait`, `UnitFrame`, `Aura` (icon with a timer) | all |
-| **Actions** | `ActionBar`, `ActionSlot` (cooldown, charges, key, off), `KeyCap` (keyboard, mouse, pads) | all |
-| **Lists** | `List`, `Table` (sort, select), `TaskList` (quests, steps, progress) | all |
-| **Screens** | `Menu`, `Confirm`, `Dialogue` (speaker, choices), `Shop`, `Settings` (rows, key bindings) | all |
-| **Controls** | `Button`, `IconButton`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `Stepper`, `Input`, `Select` | IconButton, Stepper |
-| **Over the top** | `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Tooltip`, `Toast`, `Badge` | none, all get art |
-| **Icons** | `Icon`: 48 one-colour signs for buttons and menus. Each theme adds 24 or more item pictures of its own | all |
+| Group | Parts |
+|---|---|
+| Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
+| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`), `ItemGrid`, `ItemDrag` around the slots that swap, `ItemTooltip`, `ItemPicture`, `Currency`, `Price` |
+| Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura` |
+| Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
+| Lists | `ListRow`, `Table` (sort, select), `TaskList` |
+| Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
+| Controls | `KitButton` (`intent`: primary, secondary, danger; `size`: sm, md, lg; `icon`), `IconButton`, `Check`, `Pick` (all in sight), `Choice` (between two arrows), `Toggle`, `Range`, `Stepper`, `Field` |
+| Messages | `Notices` inside the `GameScreen`, then `useNotice()` to show one; `NoticeCard` alone |
+| Words and signs | `Say` (`as` a role, `tone`), `Icon` (`ICONS` lists the names) |
+| For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `padOf`, `useArt()` |
+
+An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `kind`, `stats`, `text`, `needs`, `price`. Your own item type can carry more.
+
+A cooldown is `{ start: performance.now(), ms }`.
 
 ## States
 
-Every part a player can press has the same seven, and they all share one outline.
+Every part a player can press has the same ones.
 
 | State | What changes |
 |---|---|
 | rest | the plain part |
 | hover | lighter, small parts grow a little |
-| pressed | darker, lit from below, small parts shrink |
+| pressed | darker, lit from below, sinks |
 | focus | the theme's ring, for keyboard and gamepad only |
 | selected | the accent rim |
-| selected and hover | the accent rim, lighter |
 | disabled | grey, no hover, still readable |
 
-## Colour and type tokens
+Hover, press and focus are layers that USS shows and hides, so they cost no React render.
 
-All new, all optional. A theme from before the kit gets each from a token it already has.
+## Colour tokens
+
+All optional. A theme from before the kit gets each one from a token it already has (`theme/kitTokens.ts`).
 
 | Token | For | Falls back to |
 |---|---|---|
-| `titleBg`, `onTitle` | title bars | `surfaceRaised`, `fg` |
-| `inset`, `onInset` | sunk areas: grids, fields, bar grounds | `bg`, `fg` |
-| `selected`, `onSelected` | chosen tabs, rows, slots | `primary`, `onPrimary` |
-| `tooltipBg`, `onTooltip` | tooltips | `overlay`, `fg` |
+| `titleBg` `onTitle` | title bars | `surfaceRaised`, `fg` |
+| `inset` `onInset` | sunk areas: grids, fields, bar grounds | `bg`, `fg` |
+| `selected` `onSelected` | chosen tabs, rows, slots | `primary`, `onPrimary` |
+| `accent` | a word that stands out: a speaker's name, the title's mark | `selected` |
+| `onButton` `onTab` | words on plain buttons and on tabs | `fg` |
+| `tooltipBg` `onTooltip` `onTooltipMuted` | tooltips | `overlay`, `fg`, `fgMuted` |
+| `onTooltipGain` `onTooltipLoss` `onTooltipUncommon` to `onTooltipLegendary` | the same meanings, readable on the tooltip's ground | `gain`, `loss`, the rarities |
+| `onBar` | words on bars | white |
 | `common` `uncommon` `rare` `epic` `legendary` | rarity | grey, green, blue, violet, orange |
 | `health` `mana` `energy` `xp` `shield` | bars | red, blue, yellow, green, white |
-| `gain`, `loss` | stats up and down | `success`, `danger` |
-| `slotSize`, `slotGap`, `barHeight`, `titleHeight` | sizes | 64, 8, 24, 56 |
-| `fontTitle`, `fontNumber` | the two other fonts | `font` |
-| `titleCase` | `none` or `upper` | `none` |
+| `gain` `loss` | stats up and down | `success`, `danger` |
+
+Rarity means the same in every theme: the same five hues, in the theme's own shades.
 
 ## Art
 
-`art` is one table on the theme: a piece's name, and its picture for each state.
+`theme.art` holds everything that is not a colour.
+
+| Field | What it is |
+|---|---|
+| `folder` | put before every picture and font name, such as `Singtaa.RoyalTheme/` |
+| `density` | picture pixels to a unit. Default 2, exact at 4K |
+| `crisp` | no smoothing, for pixel art |
+| `pieces` | the table of parts, below |
+| `fonts` | `body`, `title`, `number` |
+| `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab` |
+| `metrics` | sizes in units, below |
+| `titleMark` | goes before a title's words, such as `//` |
+| `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
+| `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed |
+| `barShape` | a fill in blocks: `step`, `gap`, `lean` |
+| `items` | item pictures and faces by name |
+
+One unit is one pixel at 1080p.
+
+### Pieces
+
+A name a theme leaves out is drawn flat from its tokens.
+
+| Group | Names |
+|---|---|
+| Frames | `window` `title` `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
+| Buttons | `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
+| Slots | `slot` `slotCommon` `slotUncommon` `slotRare` `slotEpic` `slotLegendary` `slotSelected` |
+| Bars | `barFrame` `barFill` `barTip` `portrait` `coin` `keycap` `badge` |
+| Controls | `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
 
 ```ts
-art: {
-    window: { image: "window.png", slice: [48, 48, 48, 48] },
-    button: { image: "button.png", slice: [20, 24, 20, 24], over: "button-over.png", down: "button-down.png", off: "button-off.png" },
-}
+button: { image: "button.png", over: "button-over.png", down: "button-down.png", off: "button-off.png", slice: [20, 30, 20, 30], outset: 6, pad: [0, 26, 0, 26] }
 ```
 
-| Pieces |
-|---|
-| `window` `title` `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` |
-| `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
-| `slot` `slotCommon` to `slotLegendary` `slotSelected` `cooldown` `actionBar` `keycap` `badge` |
-| `barFrame` `barFill` `barTip` `portrait` `unitFrame` `coin` |
-| `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
+| Field | What it is |
+|---|---|
+| `image` | at rest |
+| `over` `down` `on` `onOver` `off` | hover, pressed, selected, selected and hover, disabled |
+| `slice` | what must not stretch, from each edge |
+| `outset` | how far the picture reaches past the part's own box: a shadow, a glow |
+| `pad` | the room inside for what the part holds |
 
-- **One size rule.** One unit is one pixel at 1080p. Pictures have two pixels for each unit, so they are exact at 4K and sharp at 720p.
-- **Corners are pictures, the rest is made by script.** Nothing with detail in it is ever stretched.
-- **States are layers.** All pictures of a part are there from the start and USS shows the right one, so hover costs no React render.
-- **Two ways to load.** In Unity a name is a `Resources` path. In an OJPlay cart it is a file of the cart. The theme file is the same.
-- **A missing piece is not an error.** The part draws flat from the tokens.
+Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` in greys: the kit colours it for each kind of bar.
+
+### Metrics
+
+`slot` `slotGap` `bar` `title` `titleRise` `titleInset` `titleEnd` `titleAlign` `close` `closeAt` `buttonSm` `buttonMd` `buttonLg` `tab` `tabGap` `tabOverlap` `row` `check` `switchWidth` `switchHeight` `thumb` `rail` `scroll` `keycap` `ringRadius`
+
+`titleRise` lifts the title over the window's top edge, `titleInset` holds it in from the sides, and `titleEnd` shortens it at the right when a close button stands there. `tabOverlap` lets a tab run into what it opens. The defaults are in `kit/art/types.ts`.
+
+## Where the art is loaded from
+
+In Unity a name is a `Resources` path, and nothing has to be set. In an OJPlay cart it is one of the cart's files, so say how to load it before the first render:
+
+```tsx
+import { loadFont, loadTexture, mount } from "oj"
+
+const file = (name: string) => "art/" + name.split("/").pop()
+setArtLoader({ picture: (name) => loadTexture(file(name)), font: (name) => loadFont(file(name)) })
+```
+
+`node scripts/cart-kit.mjs <cart folder>` puts the kit into a cart as one file, since a cart cannot install a package. Mount with `{ theme: false }`, so the cart's own theme is the only one.
 
 ## What stays
 
-`pixel`, `kawaii` and `sketch`, their exports, and every token and component of today, with the same meaning.
+`pixel`, `kawaii` and `sketch`, their exports, and every token and component from before the kit, with the same meaning.

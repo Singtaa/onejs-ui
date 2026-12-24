@@ -12,6 +12,7 @@ import { ThemeProvider, Card, Heading, Button, darkTheme } from "onejs-ui"
 - **Instant theming**: light/dark (or your own) via USS custom properties. A theme swap recompiles one small variables sheet; Unity re-resolves the cascade natively, with no React re-render.
 - **Focus-visible keyboard/gamepad focus rings**: a real, themeable focus ring that follows navigation and suppresses itself on pointer use (like the web's `:focus-visible`). This is wired up for you.
 - **Native-backed form controls**: Checkbox/Switch/Slider/Input/Radio are built on the corresponding UI Toolkit controls, so they're genuine focus targets with full keyboard/IME behavior, restyled with theme tokens.
+- **A game kit**: windows, bags with drag and swap, item tooltips, bars, unit frames, action bars, shops, dialogue, settings and more, each drawn in the theme's own art or flat from its colours. See [docs/kit.md](docs/kit.md).
 - **Portal-based overlays**: Popover, Dialog, DropdownMenu, Drawer, Toast, Tooltip on a shared positioning + dismissal + motion foundation.
 - **Ships raw TS/TSX**: no build step; your app's esbuild bundles it (same model as `onejs-react`).
 

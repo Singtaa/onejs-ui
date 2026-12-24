@@ -45,6 +45,8 @@ export interface KitMetrics {
     titleRise: number
     /** How far the title is held in from the window's sides. */
     titleInset: number
+    /** How much shorter the title is at its right when there is a close button beside it. */
+    titleEnd: number
     titleAlign: "center" | "left"
     close: number
     /** The close button's place from the window's top right corner. */
@@ -115,7 +117,7 @@ export interface BarShape {
 
 /** A theme's own drawing of the kit. Goes on `ThemeTokens.art`. */
 export interface ThemeArt {
-    /** Put before every picture and font name, for example `Singtaa.FantasyTheme/`. */
+    /** Put before every picture and font name, for example `Singtaa.RoyalTheme/`. */
     folder?: string
     /** Picture pixels to one unit. Default 2, exact at 4K. */
     density?: number
@@ -138,7 +140,7 @@ export interface ThemeArt {
 
 export const DEFAULT_METRICS: KitMetrics = {
     slot: 64, slotGap: 8, bar: 24,
-    title: 56, titleRise: 0, titleInset: 0, titleAlign: "center", close: 36, closeAt: [10, 10],
+    title: 56, titleRise: 0, titleInset: 0, titleEnd: 0, titleAlign: "center", close: 36, closeAt: [10, 10],
     buttonSm: 36, buttonMd: 48, buttonLg: 60,
     tab: 44, tabGap: 4, tabOverlap: 0, row: 48,
     check: 28, switchWidth: 60, switchHeight: 32, thumb: 28, rail: 12, scroll: 12, keycap: 28,

@@ -33,10 +33,11 @@ export function Check({ value, onChange, label, disabled, style }: CheckProps) {
 
 /** On or off, as a switch. */
 export function Toggle({ value, onChange, label, disabled, style }: CheckProps) {
-    const { metrics: { switchWidth: width, switchHeight: height } } = useArt()
+    const art = useArt()
+    const { switchWidth: width, switchHeight: height } = art.metrics
     return (
         <Labelled label={label} disabled={disabled} onClick={() => onChange?.(!value)} style={style}>
-            <Press art={value ? "switchOn" : "switch"} still disabled={disabled} round={height / 2} onClick={() => onChange?.(!value)} style={{ width, height }}>
+            <Press art={value ? "switchOn" : "switch"} still disabled={disabled} round={height / 2} ring={art.has("switch") ? art.metrics.ringRadius : undefined} onClick={() => onChange?.(!value)} style={{ width, height }}>
                 <View pickingMode="Ignore" className={styles.knob} style={{ width: height - 8, height: height - 8, left: value ? width - height + 4 : 4, top: 4 }}><Art name="knob" round={height / 2 - 4} /></View>
             </Press>
         </Labelled>
@@ -153,7 +154,7 @@ export function Field({ value, onChange, placeholder, maxLength, password, disab
                 onChange={(e) => onChange?.(e.value)}
                 onFocusIn={() => setFocused(true)}
                 onFocusOut={() => setFocused(false)}
-                className={styles.field}
+                className={cx(styles.field, value === "" ? styles.empty : undefined)}
                 style={art.text("body")}
             />
         </View>

@@ -214,6 +214,8 @@ export interface ThemeTokens {
   onInset?: string
   /** The chosen tab, row or slot. Falls back to `primary`. */
   selected?: string
+  /** Words and signs that stand out on a panel: a speaker's name. Falls back to `selected`. */
+  accent?: string
   /** Falls back to `onPrimary`. */
   onSelected?: string
   /** Text on plain buttons. Falls back to `fg`. */
