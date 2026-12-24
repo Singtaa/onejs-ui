@@ -43,7 +43,7 @@ export function Stat({ label, value, next, text, from = [], style }: StatProps) 
     return (
         <View
             ref={ref}
-            onPointerEnter={tells ? () => showTip(ref.current, card, window?.current) : undefined}
+            onPointerEnter={tells ? () => showTip(ref.current, card, window?.box.current, window?.tips) : undefined}
             onPointerLeave={tells ? () => hideTip(ref.current) : undefined}
             style={{ alignItems: "center", ...style }}
         >

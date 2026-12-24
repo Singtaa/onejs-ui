@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react"
+import { useMemo, useRef, type ReactNode } from "react"
 import { View, type ViewStyle } from "onejs-react"
 import { Appear, Art, Glint, moveElement, Ornaments, padOf, useArt } from "../art"
 import { Icon } from "../icons"
@@ -15,6 +15,8 @@ export interface WindowProps {
     draggable?: boolean
     /** Drawn across the bottom, inside the frame. */
     footer?: ReactNode
+    /** The cards of things in it stand beside it, and no higher than this many units under its top: for a neighbour whose upper part must stay in sight. */
+    tipTop?: number
     width?: number
     height?: number
     style?: ViewStyle
@@ -22,7 +24,7 @@ export interface WindowProps {
 }
 
 /** A framed window with a title. It opens the way the theme moves. */
-export function Window({ title, onClose, draggable = false, footer, width, height, style, children }: WindowProps) {
+export function Window({ title, onClose, draggable = false, footer, tipTop, width, height, style, children }: WindowProps) {
     const art = useArt()
     const { metrics, motion } = art
     const { scale } = useScreen()
@@ -35,6 +37,7 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
             moveElement(box.current, moved.current)
         },
     })
+    const place = useMemo(() => ({ box, tips: tipTop === undefined ? undefined : { top: tipTop } }), [tipTop])
     const [closeTop, closeRight] = metrics.closeAt
     return (
         <Appear ref={box} from={motion.window} style={{ width, height, flexShrink: 0, ...style }}>
@@ -54,7 +57,7 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
                 </View>
             ) : null}
             <View style={{ flexGrow: 1, flexShrink: 1, ...padOf(art.piece("window"), 16) }}>
-                <WindowContext.Provider value={box}>{children}</WindowContext.Provider>
+                <WindowContext.Provider value={place}>{children}</WindowContext.Provider>
                 {footer ? <View style={{ flexShrink: 0, marginTop: "auto", paddingTop: 12, flexDirection: "row", alignItems: "center" }}>{footer}</View> : null}
             </View>
             <Ornaments place="window" />

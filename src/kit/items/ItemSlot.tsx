@@ -51,7 +51,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
         onHover?.()
         if (has) pointed.on(ref.current, item)
         else pointed.off(ref.current)
-        if (tip && has) screen.showTip(ref.current, <ItemCards item={item} hint={hint} />, window?.current)
+        if (tip && has) screen.showTip(ref.current, <ItemCards item={item} hint={hint} />, window?.box.current, window?.tips)
         else if (tip && name !== undefined && !locked) screen.showTip(ref.current, <NameCard name={name} />)
         else screen.hideTip(ref.current)
     }

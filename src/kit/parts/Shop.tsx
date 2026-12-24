@@ -69,13 +69,14 @@ function ShopCard({ item, have, narrow, priceAt, closed, onBuy, style }: { item:
     const about = item.use ?? [item.slot, item.kind].filter(Boolean).join(" · ")
     const atRight = priceAt === "right"
     const mainUnder = main !== undefined && (narrow || atRight)
-    const better = main?.change && main.change > 0 ? <Icon name="up" size={mainUnder ? 15 : 18} tone="gain" weight={3} style={{ marginRight: 2 }} /> : null
+    // After the number: before it, the arrow reads as a plus.
+    const better = main?.change && main.change > 0 ? <Icon name="up" size={mainUnder ? 15 : 18} tone="gain" weight={3} style={{ marginLeft: 2 }} /> : null
 
     const mainLine = mainUnder ? (
         <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center" }}>
+            <Say as="small" tone="onInset">{main.value}</Say>
             {better}
-            <Say as="small" tone="onInset" style={{ marginRight: 5 }}>{main.value}</Say>
-            <Say as="small" tone="muted">{main.label}</Say>
+            <Say as="small" tone="muted" style={{ marginLeft: 5 }}>{main.label}</Say>
         </View>
     ) : about ? <Say as="small" tone="muted">{about}</Say> : null
     const why = refused === null ? null : <Say as="small" tone="loss" style={WRAP}>{refused}</Say>
@@ -92,8 +93,8 @@ function ShopCard({ item, have, narrow, priceAt, closed, onBuy, style }: { item:
         <View pickingMode="Ignore" style={{ flexShrink: 0, alignItems: "flex-end", marginLeft: 6, marginRight: 4 }}>
             <Say as="small" tone="muted">{main.label}</Say>
             <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center" }}>
-                {better}
                 <Say as="name" tone="onInset">{main.value}</Say>
+                {better}
             </View>
         </View>
     )

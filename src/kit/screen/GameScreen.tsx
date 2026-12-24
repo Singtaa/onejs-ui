@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
 import { Portal, View, type ViewStyle } from "onejs-react"
 import { Appear, QUIET_CLASS, useArt } from "../art"
-import { fitScreen, placeTip, type Box, type TipAlong } from "./place"
+import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
 
 export interface ScreenSpace {
     /** The screen's size in units. */
@@ -13,8 +13,8 @@ export interface ScreenSpace {
     tall: boolean
     /** Turns a position or box from an event or `worldBound` into this space. */
     toUnits: (box: Box) => Box
-    /** Shows a tip beside an element until `hideTip` is called with the same element. With the `window` it is in, the tip stays outside that: beside it, or where `along` says when it is one long row. */
-    showTip: (anchor: any, tip: ReactNode, window?: any, along?: TipAlong) => void
+    /** Shows a tip beside an element until `hideTip` is called with the same element. With the `window` it is in, the tip stays outside that: beside it, or where `where` says. */
+    showTip: (anchor: any, tip: ReactNode, window?: any, where?: TipPlace) => void
     hideTip: (anchor: any) => void
 }
 
@@ -33,8 +33,8 @@ const WORDS: KitWords = { worn: "Worn now", nothingWorn: "Nothing worn there", i
 const WordsContext = createContext(WORDS)
 export const useWords = () => useContext(WordsContext)
 
-/** The window a part is in. */
-export const WindowContext = createContext<RefObject<any> | null>(null)
+/** The window a part is in, and where that wants its tips. */
+export const WindowContext = createContext<{ box: RefObject<any>; tips?: TipPlace } | null>(null)
 
 interface ItemSigns { name: string; rarity?: string; count?: number; price?: number; stats?: readonly { label: string; value: string | number; change?: number }[] }
 const signs = ({ name, rarity, count, price, stats }: ItemSigns) => [name, rarity, count, price, ...(stats ?? []).flatMap((stat) => [stat.label, stat.value, stat.change])].join("|")
@@ -70,7 +70,7 @@ const TipSide = createContext<"left" | "right">("right")
 export const useTipSide = () => useContext(TipSide)
 
 interface Layers { popup: any; drag: any }
-type TipState = { anchor: any; tip: ReactNode; window?: any; along?: TipAlong } | null
+type TipState = { anchor: any; tip: ReactNode; window?: any; where?: TipPlace } | null
 
 const ScreenContext = createContext<ScreenSpace | null>(null)
 const LayerContext = createContext<Layers>({ popup: null, drag: null })
@@ -121,7 +121,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
             const origin = inner.current?.worldBound ?? { x: 0, y: 0 }
             return { x: (from.x - origin.x) / scale, y: (from.y - origin.y) / scale, width: from.width / scale, height: from.height / scale }
         },
-        showTip: (anchor, tip, window, along) => setTip.current(() => ({ anchor, tip, window, along })),
+        showTip: (anchor, tip, window, where) => setTip.current(() => ({ anchor, tip, window, where })),
         hideTip: (anchor) => setTip.current((now) => now?.anchor === anchor ? null : now),
     }), [width, height, scale])
     const layers = useMemo(() => ({ popup, drag }), [popup, drag])
@@ -155,12 +155,12 @@ function TipLayer({ connect }: { connect: { current: (change: (now: TipState) =>
     useLayoutEffect(() => { connect.current = setState }, [connect])
     return (
         <View pickingMode="Ignore" style={FULL}>
-            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor} window={state.window} along={state.along}>{state.tip}</PlacedTip>}
+            {state === null ? null : <PlacedTip key={state.anchor?.__csHandle ?? 0} anchor={state.anchor} window={state.window} where={state.where}>{state.tip}</PlacedTip>}
         </View>
     )
 }
 
-function PlacedTip({ anchor, window, along, children }: { anchor: any; window?: any; along?: TipAlong; children: ReactNode }) {
+function PlacedTip({ anchor, window, where, children }: { anchor: any; window?: any; where?: TipPlace; children: ReactNode }) {
     const screen = useScreen()
     const { motion } = useArt()
     const box = useRef<any>(null)
@@ -170,7 +170,7 @@ function PlacedTip({ anchor, window, along, children }: { anchor: any; window?: 
         const bound = anchor?.worldBound
         if (!size || !bound || !(size.width > 0)) return
         const from = screen.toUnits(bound)
-        const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null, along)
+        const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null, where)
         setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : { ...next, side: next.x + size.width <= from.x ? "left" : "right" })
     }
     return (
