@@ -43,7 +43,7 @@ An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a
 - Every card has one order: name, place and kind, numbers, use, needs, a line of its own, what changes if it is worn, price, what a press does. Say what the price is with `priceLabel` when it is not the cost: "Sells for".
 - With `worn` a second card stands beyond it for each thing worn: the item's own is next to the pointer. An empty list says nothing is worn there. Leave it out for food and materials.
 - A card stands outside the window its slot is in, on the nearer side with room.
-- A row in `Shop` shows place and kind, or `use`, and the main number, with an arrow when it is better than what is worn. In a narrow shop the number stands under the name instead. With `priceAt="right"` the price has the right end, in closed rows too. When `onBuy` gives back a reason, or the money is short, the row says so where the player pressed.
+- A row in `Shop` shows place and kind, or `use`, and the main number, with an arrow when it is better than what is worn. In a narrow shop the number stands under the name instead. With `priceAt="right"` the price has the right end, in closed rows too. When `onBuy` gives back a reason, or the money is short, the row says so where the player pressed. With `buy="Buy"` a press only chooses the row and a button in it buys: for things a player would be sorry to buy by accident.
 
 A cooldown is `{ start: performance.now(), ms }`.
 
