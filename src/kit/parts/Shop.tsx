@@ -122,11 +122,23 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
     const why = refused === null ? null : <Say as="small" tone="loss" style={WRAP}>{refused}</Say>
     const shut = closed === undefined ? null : <Say as="small" tone="muted" style={WRAP}>{closed}</Say>
     const said = shut ?? why
+    // A narrow row has no room beside the price, so there the button takes its place and says it.
+    const inPriceLine = mainUnder && !atRight
+    const buyButton = !ready ? null : (
+        <KitButton
+            ref={button} intent="primary" size="sm"
+            onClick={(e) => { e.stopPropagation(); byKeys.current = e.pointerId === -1; purchase() }}
+            style={{ position: "absolute", ...(inPriceLine ? { left: -2, height: 32, paddingLeft: 12, paddingRight: 12 } : { right: CARD_PAD }), ...(refused === null ? null : { opacity: 0 }) }}
+        >
+            {inPriceLine || atRight ? `${buy} ${thousands(price)}` : buy}
+        </KitButton>
+    )
     const priceLine = (
         <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", marginTop: 2 }}>
             {/* The price keeps its height when words stand in for it, or the row would jump. */}
-            {said === null ? <Price amount={price} have={have} /> : <View pickingMode="Ignore" style={{ width: 0, overflow: "hidden", visibility: "hidden" }}><Price amount={price} style={{ width: 200 }} /></View>}
+            {said === null ? <Price amount={price} have={have} style={buyButton && inPriceLine ? { visibility: "hidden" } : undefined} /> : <View pickingMode="Ignore" style={{ width: 0, overflow: "hidden", visibility: "hidden" }}><Price amount={price} style={{ width: 200 }} /></View>}
             {said}
+            {inPriceLine ? buyButton : null}
         </View>
     )
     const mainColumn = main === undefined || mainUnder ? null : (
@@ -150,11 +162,7 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
                 {atRight ? shut : priceLine}
             </View>
             {ready ? <View pickingMode="Ignore" style={{ visibility: "hidden" }}>{atRight ? bigPrice : mainColumn}</View> : atRight ? bigPrice : mainColumn}
-            {ready ? (
-                <KitButton ref={button} intent="primary" size="sm" onClick={(e) => { e.stopPropagation(); byKeys.current = e.pointerId === -1; purchase() }} style={{ position: "absolute", right: CARD_PAD, ...(mainUnder && !atRight ? { bottom: CARD_PAD } : null), ...(refused === null ? null : { opacity: 0 }) }}>
-                    {atRight ? `${buy} ${thousands(price)}` : buy}
-                </KitButton>
-            ) : null}
+            {inPriceLine ? null : buyButton}
         </View>
     )
 }
