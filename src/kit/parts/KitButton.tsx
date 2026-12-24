@@ -29,11 +29,15 @@ export function KitButton({ ref, intent = "secondary", size = "md", icon, childr
     const height = art.metrics[size === "sm" ? "buttonSm" : size === "lg" ? "buttonLg" : "buttonMd"]
     const tone = rest.disabled ? "muted" : TONE[intent]
     const pad = art.piece(PIECE[intent])?.pad
+    // Small and large buttons follow a theme with larger words, and never go below the kit's own sizes.
+    const own = art.text("button")?.fontSize
+    const lettering = typeof own === "number" ? own : 0
+    const fontSize = size === "sm" ? Math.max(16, Math.round(lettering * 0.75)) : size === "lg" ? Math.max(24, Math.round(lettering * 1.1)) : undefined
     const words = typeof children === "string" || typeof children === "number" || Array.isArray(children) && children.every((c) => typeof c !== "object")
     return (
         <Press ref={ref} art={PIECE[intent]} {...rest} style={{ height, minWidth: height, ...padOf(undefined, 0), paddingLeft: sides(pad ?? 20)[3], paddingRight: sides(pad ?? 20)[1], ...style }}>
             {icon ? <Icon name={icon} size={height * 0.46} tone={tone} style={children ? { marginRight: 8 } : undefined} /> : null}
-            {words ? <Say as="button" tone={tone} style={size === "lg" ? { fontSize: 24 } : size === "sm" ? { fontSize: 16 } : undefined}>{children}</Say> : children}
+            {words ? <Say as="button" tone={tone} style={fontSize === undefined ? undefined : { fontSize }}>{children}</Say> : children}
         </Press>
     )
 }
