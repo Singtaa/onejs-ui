@@ -1,4 +1,5 @@
 import { View, type ViewStyle } from "onejs-react"
+import { thousands } from "../../utils/thousands"
 import { Art, padOf, useArt } from "../art"
 import { Icon } from "../icons"
 import { Say, type SayProps, type SayTone } from "./Say"
@@ -21,7 +22,7 @@ export function Price({ amount, have, tone = "onInset", as = "number", size = 20
     return (
         <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, ...style }}>
             <Coin size={size} />
-            <Say as={as} tone={short ? "loss" : tone} style={{ marginLeft: 6, flexShrink: 0 }}>{amount.toLocaleString("en-US")}</Say>
+            <Say as={as} tone={short ? "loss" : tone} style={{ marginLeft: 6, flexShrink: 0 }}>{thousands(amount)}</Say>
         </View>
     )
 }

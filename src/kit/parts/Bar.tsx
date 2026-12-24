@@ -1,6 +1,7 @@
 import { useRef, useState } from "react"
 import { View, useDrawing, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
+import { thousands } from "../../utils/thousands"
 import { useTheme } from "../../theme"
 import { withKitTokens } from "../../theme/kitTokens"
 import { Art, padOf, sides, useArt, type BarShape } from "../art"
@@ -24,7 +25,7 @@ export interface BarProps {
     style?: ViewStyle
 }
 
-const whole = (value: number) => Math.round(value).toLocaleString("en-US")
+const whole = (value: number) => thousands(Math.round(value))
 
 /** How full something is: health, a craft in progress, a road to the next level. */
 export function Bar({ value, max, kind = "health", color, label = false, height, trail = true, style }: BarProps) {

@@ -80,7 +80,7 @@ render(
 | **Feedback** | `Badge`, toasts (`ToastProvider` + `useToast`) |
 | **Overlays** | `Popover`, `Dialog`, `DropdownMenu` (+ `MenuItem`, `MenuSeparator`), `Drawer`, `Tooltip` |
 | **Foundations** | `ThemeProvider`/`useTheme`, `FocusScope`/`FocusManager`, `Overlay`/`Scrim`, `useAnchoredPosition`/`useDismiss`, `useMenuNavigation`, `usePresence`/`motion` |
-| **Utilities** | `cx` (class names), `synthesizedClick` (the click a keyboard or gamepad choice passes to `onClick`/`onChange`) |
+| **Utilities** | `cx` (class names), `thousands` (a number with its commas, which `toLocaleString` leaves out in Unity), `synthesizedClick` (the click a keyboard or gamepad choice passes to `onClick`/`onChange`) |
 
 Controlled inputs take `value` + `onChange(value)` (a plain value, not an event; `Select` also passes the choosing click as a second argument). `Select` and `RadioGroup` share one option shape, `{ value, label, disabled? }`, so switching between a menu and a row of radios changes the component name and nothing else:
 

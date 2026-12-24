@@ -35,7 +35,7 @@ import { royalTheme } from "./royalTheme"
 | Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
 | Controls | `KitButton` (`intent`: primary, secondary, danger; `size`: sm, md, lg; `icon`), `IconButton`, `Check`, `Pick` (all in sight), `Choice` (between two arrows), `Toggle`, `Range`, `Stepper`, `Field` |
 | Messages | `Notices` (`place`: top, bottom) inside the `GameScreen`, then `useNotice()` to show one; `NoticeCard` alone |
-| Words and signs | `Say` (`as` a role, `tone`), `Icon` (`ICONS` lists the names) |
+| Words and signs | `Say` (`as` a role, `tone`), `thousands(1250)` for `1,250` (in Unity `toLocaleString` leaves the comma out), `Icon` (`ICONS` lists the names) |
 | For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `moveElement`, `padOf`, `useArt()` |
 
 An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `slot` (where it is worn), `kind`, `use` (what it is for), `stats` (the main number first), `text`, `needs`, `price`, and `worn`, what the player has in its place now. Your own item type can carry more.

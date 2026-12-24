@@ -125,6 +125,7 @@ export type { TooltipProps } from "./components/Tooltip"
 
 // Utilities
 export { cx } from "./utils/cx"
+export { thousands } from "./utils/thousands"
 export { synthesizedClick } from "./utils/synthesizedClick"
 
 // The game kit: windows, items, bars and controls in a theme's own art

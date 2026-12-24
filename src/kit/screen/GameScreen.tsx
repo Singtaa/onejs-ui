@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRe
 import { Portal, View, type ViewStyle } from "onejs-react"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
+import { thousands } from "../../utils/thousands"
 
 export interface ScreenSpace {
     /** The screen's size in units. */
@@ -29,7 +30,7 @@ export interface KitWords {
     short: (missing: number) => string
 }
 
-const WORDS: KitWords = { worn: "Worn now", nothingWorn: "Nothing worn there", ifWorn: "If you wear this", short: (missing) => `You need ${missing.toLocaleString("en-US")} more` }
+const WORDS: KitWords = { worn: "Worn now", nothingWorn: "Nothing worn there", ifWorn: "If you wear this", short: (missing) => `You need ${thousands(missing)} more` }
 const WordsContext = createContext(WORDS)
 export const useWords = () => useContext(WordsContext)
 
