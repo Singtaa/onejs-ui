@@ -1,6 +1,6 @@
 # The game kit
 
-One set of game parts. Every theme draws all of them in its own art, and a theme with no art still works: each part draws itself flat from the colour tokens.
+One set of game parts. Every theme draws all of them in its own art, and a theme with no art still works: each part draws itself flat from the color tokens.
 
 The names on this page are settled. Themes, demos and pages build on them.
 
@@ -29,7 +29,7 @@ A screen needs only `react` and `onejs-ui`: `View`, `useFrame` and `useDrawing` 
 
 | Group | Parts |
 |---|---|
-| Frames | `Window` (`title` `onClose` `draggable` `footer`, `tipTop` when the cards of its things must leave the upper part of a neighbour in sight), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
+| Frames | `Window` (`title` `onClose` `draggable` `footer`, `tipTop` when the cards of its things must leave the upper part of a neighbor in sight), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
 | Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty; `empty` is a sign or an item's faint picture), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the places that do not), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `useItemDrag` (`from`, `over`, `takes`, for a place that draws its own answer), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
 | Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura`, `Stat` (a player's number: `next` shows 3 > 13, `text` and `from` say what it does and what gives it) |
 | Actions | `ActionBar` (`tips="beside"` when what lies over the bar must stay in sight), `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
@@ -60,11 +60,11 @@ Every part a player can press has the same ones.
 | pressed | darker, lit from below, sinks |
 | focus | the theme's `ring`, with a thin `ringLine` round it if it has one, for keyboard and gamepad only |
 | selected | the accent rim |
-| disabled | grey, no hover, still readable |
+| disabled | gray, no hover, still readable |
 
 Hover, press and focus are layers that USS shows and hides, so they cost no React render.
 
-## Colour tokens
+## Color tokens
 
 All optional. A theme from before the kit gets each one from a token it already has (`theme/kitTokens.ts`).
 
@@ -77,12 +77,12 @@ All optional. A theme from before the kit gets each one from a token it already 
 | `accent` | a word that stands out: a speaker's name, the title's mark | `selected` |
 | `onSlot` | a sign in a slot: a lock, what belongs there | `onInset` |
 | `onButton` `onTab` | words on plain buttons and on tabs | `fg` |
-| `onTabSelected` | words on the chosen tab, for one that takes the page's colour | `onSelected` |
+| `onTabSelected` | words on the chosen tab, for one that takes the page's color | `onSelected` |
 | `tooltipBg` `onTooltip` `onTooltipMuted` | tooltips | `overlay`, `fg`, `fgMuted` |
 | `onTooltipGain` `onTooltipLoss` `onTooltipUncommon` to `onTooltipLegendary` | the same meanings, readable on the tooltip's ground | `gain`, `loss`, the rarities |
 | `onBar` | words on bars | white |
 | `scrim` | the dimming behind a popup | black, half clear |
-| `common` `uncommon` `rare` `epic` `legendary` | rarity | grey, green, blue, violet, orange |
+| `common` `uncommon` `rare` `epic` `legendary` | rarity | gray, green, blue, violet, orange |
 | `health` `mana` `energy` `xp` `shield` | bars | red, blue, yellow, green, white |
 | `gain` `loss` | stats up and down | `success`, `danger` |
 
@@ -90,7 +90,7 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 
 ## Art
 
-`theme.art` holds everything that is not a colour.
+`theme.art` holds everything that is not a color.
 
 | Field | What it is |
 |---|---|
@@ -99,16 +99,16 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 | `crisp` | no smoothing, for pixel art. |
 | `pieces` | the table of parts, below |
 | `fonts` | `body`, `title`, `number`, and any role of `text`, such as `button` (which `tab` follows) |
-| `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab`. `title` has the colour of title bars: on a panel take `head`, or give it a `tone` |
+| `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab`. `title` has the color of title bars: on a panel take `head`, or give it a `tone` |
 | `metrics` | sizes in units, below. `fontStep` rounds the sizes of words a part sets, for a pixel font |
 | `titleMark` | goes before a title's words, such as `//` |
 | `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
-| `tones` | a look for words of one colour, by tone: a glow, an outline |
+| `tones` | a look for words of one color, by tone: a glow, an outline |
 | `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed; `glint`: `ms`, `ease` |
 | `barShape` | a fill in blocks: `step`, `gap`, `lean` |
-| `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot, `ground` for a disc of that colour behind the seconds |
+| `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot, `ground` for a disc of that color behind the seconds |
 | `items` | item pictures and faces by name |
-| `signs` | the theme's own signs: `pictures` by `IconName`, white on clear, which each part colours like its words. `size` is how wide one is (default 24 units); a `crisp` theme draws them only at whole multiples of it. A name left out keeps the kit's lines |
+| `signs` | the theme's own signs: `pictures` by `IconName`, white on clear, which each part colors like its words. `size` is how wide one is (default 24 units); a `crisp` theme draws them only at whole multiples of it. A name left out keeps the kit's lines |
 
 One unit is one pixel at 1080p.
 
@@ -137,7 +137,7 @@ button: { image: "button.png", over: "button-over.png", down: "button-down.png",
 | `pad` | the room inside for what the part holds |
 | `trim` | small pictures repeated along a side, a whole number of times: `image`, `on` (while chosen), `off` (while disabled), `width`, `height`, `side`, `in` (how far inside the edge, below zero hangs out), `ends` (free at the start and end) |
 
-Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` in greys: the kit colours it for each kind of bar.
+Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` in grays: the kit colors it for each kind of bar.
 
 ### Metrics
 
@@ -160,7 +160,7 @@ setArtLoader({ picture: (name) => loadTexture(file(name)), font: (name) => loadF
 
 ## The older components
 
-`Button`, `Checkbox`, `Switch`, `Slider`, `Input`, `Select` and `RadioGroup` hand over to the kit's part when the theme draws it. `Card`, `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Toast` and `Tooltip` keep their own behaviour and take the theme's frame (`useSurface`). `Badge`, a ghost button, an upright slider and an input with a label inside it stay flat, in the theme's colours.
+`Button`, `Checkbox`, `Switch`, `Slider`, `Input`, `Select` and `RadioGroup` hand over to the kit's part when the theme draws it. `Card`, `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Toast` and `Tooltip` keep their own behavior and take the theme's frame (`useSurface`). `Badge`, a ghost button, an upright slider and an input with a label inside it stay flat, in the theme's colors.
 
 ## What stays
 

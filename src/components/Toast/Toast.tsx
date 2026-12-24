@@ -131,7 +131,7 @@ function ToastView({ item, onRemove }: { item: ToastItem; onRemove: (id: number)
       onClick={close}
     >
       {surface.art}
-      {/* The colour of the edge, which the art covers */}
+      {/* The color of the edge, which the art covers */}
       {surface.art && intent !== "neutral" ? <View pickingMode="Ignore" style={{ position: "absolute", left: 8, top: 12, bottom: 12, width: 3, backgroundColor: tokens[intent] }} /> : null}
       {item.title ? <Text className={styles.title}>{item.title}</Text> : null}
       <Text className={styles.message}>{item.message}</Text>

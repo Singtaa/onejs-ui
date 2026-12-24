@@ -27,7 +27,7 @@
 
 .trimAcross {
     position: absolute;
-    /* From the start: centred, an even number would leave half a picture at both ends. */
+    /* From the start: centered, an even number would leave half a picture at both ends. */
     background-position-x: left;
     background-repeat: round no-repeat;
 }

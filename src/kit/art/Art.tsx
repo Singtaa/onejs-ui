@@ -29,7 +29,7 @@ export interface ArtProps {
     /** Selected, or open. */
     on?: boolean
     disabled?: boolean
-    /** Multiplies the picture's colour, for one grey picture in many colours. */
+    /** Multiplies the picture's color, for one gray picture in many colors. */
     tint?: string
     /** Corner radius when it is drawn flat, for round and pill shaped parts. */
     round?: number
@@ -59,13 +59,13 @@ export function Art({ name, on = false, disabled = false, tint, round, style }: 
     const over = disabled ? undefined : art.picture(on ? piece.onOver : piece.over)
     // The held picture is the resting part pressed in; a chosen one with a picture of its own keeps it.
     const down = disabled || (on && piece.on !== undefined) ? undefined : art.picture(piece.down)
-    const greyed = disabled && piece.off === undefined
+    const grayed = disabled && piece.off === undefined
     return (
         <>
-            <Layer picture={rest} style={greyed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
+            <Layer picture={rest} style={grayed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
             {over ? <Layer picture={over} style={base} className={styles.over} /> : null}
             {down ? <Layer picture={down} style={base} className={styles.down} /> : null}
-            {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={art.picture(disabled ? trim.off : on ? trim.on : undefined) ?? art.picture(trim.image)} opacity={greyed ? 0.45 : 1} />)}
+            {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={art.picture(disabled ? trim.off : on ? trim.on : undefined) ?? art.picture(trim.image)} opacity={grayed ? 0.45 : 1} />)}
         </>
     )
 }

@@ -18,16 +18,16 @@ export type TipPlace = TipAlong | { top: number }
  * Where a tip goes: outside the window the anchor is in, on the nearer side with room, so it does not hide what is
  * beside the anchor. Without a window or that room it goes beside the anchor, right, then left, then above.
  * `where` as a `top` keeps it that far under the window's top, so it does not hide what is higher up beside the window.
- * As a word it is for a window that is one long row. "above" goes over it, or under it when there is no room, centred on
+ * As a word it is for a window that is one long row. "above" goes over it, or under it when there is no room, centered on
  * the anchor. "beside" goes to one place for every anchor, off the row's end and level with its foot, left first,
  * and above when there is no room at either end.
  */
 export function placeTip(anchor: Box, tip: { width: number; height: number }, screen: { width: number; height: number }, window?: Box | null, where?: TipPlace, gap = 12, edge = 8): { x: number; y: number } {
     const within = (v: number, room: number) => Math.max(edge, Math.min(v, room - edge))
-    const centred = within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width)
+    const centered = within(anchor.x + anchor.width / 2 - tip.width / 2, screen.width - tip.width)
     const over = (box: Box) => {
         const y = box.y - gap - tip.height
-        return { x: centred, y: y >= edge ? y : within(box.y + box.height + gap, screen.height - tip.height) }
+        return { x: centered, y: y >= edge ? y : within(box.y + box.height + gap, screen.height - tip.height) }
     }
     if (window && typeof where === "string") {
         const ends = [window.x - gap - tip.width, window.x + window.width + gap]

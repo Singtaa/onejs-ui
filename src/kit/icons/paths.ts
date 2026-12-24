@@ -1,5 +1,5 @@
 /**
- * The kit's one-colour signs, on a 24 by 24 grid, as SVG path data limited to
+ * The kit's one-color signs, on a 24 by 24 grid, as SVG path data limited to
  * M L H V C Q A Z in absolute numbers. `line` is stroked, `fill` is filled.
  */
 export interface IconShape { line?: string; fill?: string }

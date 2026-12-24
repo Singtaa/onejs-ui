@@ -15,7 +15,7 @@ export interface WindowProps {
     draggable?: boolean
     /** Drawn across the bottom, inside the frame. */
     footer?: ReactNode
-    /** The cards of things in it stand beside it, and no higher than this many units under its top: for a neighbour whose upper part must stay in sight. */
+    /** The cards of things in it stand beside it, and no higher than this many units under its top: for a neighbor whose upper part must stay in sight. */
     tipTop?: number
     width?: number
     height?: number

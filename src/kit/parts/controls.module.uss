@@ -11,6 +11,6 @@
     --unity-cursor-color: var(--ojs-on-inset);
     --unity-selection-color: var(--ojs-selected);
 }
-/* The words are an element of their own, with a colour of their own. */
+/* The words are an element of their own, with a color of their own. */
 .field :global(.unity-text-element) { color: var(--ojs-on-inset); }
 .empty :global(.unity-text-element) { color: var(--ojs-fg-muted); }

@@ -6,7 +6,7 @@ import { Say, type SayProps, type SayTone } from "./Say"
 
 export interface PriceProps {
     amount: number
-    /** What the player has. The price turns to the loss colour when it is not enough. */
+    /** What the player has. The price turns to the loss color when it is not enough. */
     have?: number
     tone?: SayTone
     /** The number's role. Default `number`. */

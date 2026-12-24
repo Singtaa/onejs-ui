@@ -4,7 +4,7 @@ import type { IconName } from "../icons/paths"
 /** One number for all four sides, or `[top, right, bottom, left]`. */
 export type Sides = number | readonly [number, number, number, number]
 
-/** Every part a theme can draw. A name a theme leaves out is drawn flat, from its colour tokens. */
+/** Every part a theme can draw. A name a theme leaves out is drawn flat, from its color tokens. */
 export type PieceName =
     | "window" | "title" | "crest" | "close" | "panel" | "inset" | "banner" | "divider" | "tooltip" | "toast"
     | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
@@ -54,7 +54,7 @@ export interface Trim {
 
 export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" | "number" | "button" | "tab" | "name"
 
-/** What words stand on, or what they say: each has its colour in the theme. */
+/** What words stand on, or what they say: each has its color in the theme. */
 export type SayTone =
     | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onTabSelected" | "onSelected"
     | "onTooltip" | "onTooltipMuted" | "onTooltipGain" | "onTooltipLoss"
@@ -105,7 +105,7 @@ export interface Ornament {
     height: number
     /** Which corner or edge middle it is placed from. */
     at: "topLeft" | "top" | "topRight" | "left" | "right" | "bottomLeft" | "bottom" | "bottomRight"
-    /** Moved from there, right and down. Default `[0, 0]`, centred on the edge or corner. */
+    /** Moved from there, right and down. Default `[0, 0]`, centered on the edge or corner. */
     shift?: readonly [x: number, y: number]
     rotate?: number
 }
@@ -159,10 +159,10 @@ export interface ThemeArt {
     fonts?: { body?: string; title?: string; number?: string } & Partial<Record<TextRole, string>>
     /** Each role's own size, spacing, outline and so on. */
     text?: Partial<Record<TextRole, ViewStyle>>
-    /** What words of one colour add to their role's look, such as an outline in the green button's own dark for `onPrimary`. */
+    /** What words of one color add to their role's look, such as an outline in the green button's own dark for `onPrimary`. */
     tones?: Partial<Record<SayTone, ViewStyle>>
     metrics?: Partial<KitMetrics>
-    /** Put before a title's words, such as `//`, in the accent colour. */
+    /** Put before a title's words, such as `//`, in the accent color. */
     titleMark?: string
     ornaments?: Partial<Record<OrnamentPlace, readonly Ornament[]>>
     motion?: Partial<KitMotion>
@@ -175,7 +175,7 @@ export interface ThemeArt {
 
 /** The theme's own signs, in place of the kit's lines. */
 export interface ThemeSigns {
-    /** A picture for each sign, white on clear: a part gives it the colour of its words. A name left out keeps its lines. */
+    /** A picture for each sign, white on clear: a part gives it the color of its words. A name left out keeps its lines. */
     pictures: Partial<Record<IconName, string>>
     /** How wide a picture is, in units. A `crisp` theme's signs are only drawn at whole multiples of it. Default 24. */
     size?: number
@@ -192,7 +192,7 @@ export interface CooldownLook {
     opacity: number
     /** How round its corners are, for a slot with round ones. */
     radius: number
-    /** A round disc of this colour behind the seconds, for pictures too light or busy to read them on. */
+    /** A round disc of this color behind the seconds, for pictures too light or busy to read them on. */
     ground?: string
 }
 

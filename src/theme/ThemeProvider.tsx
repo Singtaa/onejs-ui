@@ -63,7 +63,7 @@ export function ThemeProvider({ theme = darkTheme, children }: ThemeProviderProp
   }, [theme])
 
   useLayoutEffect(() => {
-    // Kit colours filled in and art left out here too, so an older applyTheme
+    // Kit colors filled in and art left out here too, so an older applyTheme
     // (an OJPlay container's own onejs-ui) gets plain values only.
     applyTheme({ ...withKitTokens(tokens), art: undefined })
   }, [tokens])

@@ -15,7 +15,7 @@ export interface BarProps {
     value: number
     max: number
     kind?: BarKind
-    /** A colour of your own, in place of the kind's. */
+    /** A color of your own, in place of the kind's. */
     color?: string
     /** Words on the bar. `true` shows the value and the maximum. */
     label?: boolean | string
@@ -57,7 +57,7 @@ export function Bar({ value, max, kind = "health", color, label = false, height,
     )
 }
 
-/** A bar's words, on the theme's plate, or on a `plain` one of this colour: the gaps between blocks would cut through them. */
+/** A bar's words, on the theme's plate, or on a `plain` one of this color: the gaps between blocks would cut through them. */
 function Label({ plain, size, children }: { plain?: string; size: number; children: string }) {
     const art = useArt()
     const drawn = art.has("barLabel")

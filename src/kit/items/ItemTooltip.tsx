@@ -37,7 +37,7 @@ export interface ItemTooltipProps {
 }
 
 /**
- * What an item is, as a card. Always in one order: name in its rarity's colour, where it is worn and what it is,
+ * What an item is, as a card. Always in one order: name in its rarity's color, where it is worn and what it is,
  * its numbers with the main one larger, what it needs, a line of its own, what changes if the player wears it, its price, what a press does.
  */
 export function ItemTooltip({ item, hint, heading, width }: ItemTooltipProps) {

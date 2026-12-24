@@ -10,7 +10,7 @@ test("a half circle, clockwise on screen, bulges the way SVG draws it", () => {
     near(arc.cx, 5); near(arc.cy, 0); near(arc.from, Math.PI); near(arc.to, Math.PI * 2)
 })
 
-test("a quarter arc has its centre on the right side", () => {
+test("a quarter arc has its center on the right side", () => {
     const right = arcOf(10, 0, 10, false, true, 20, 10)
     near(right.cx, 10); near(right.cy, 10)
     const left = arcOf(10, 0, 10, false, false, 20, 10)

@@ -1,7 +1,7 @@
 import type { ThemeTokens } from "./tokens"
 
 /**
- * Fills in the game kit's colours from the theme's own, so a theme made before
+ * Fills in the game kit's colors from the theme's own, so a theme made before
  * the kit draws every part. Written out as plain values because the runtime USS
  * compiler does not reliably resolve a `var()` inside a `var()`.
  */

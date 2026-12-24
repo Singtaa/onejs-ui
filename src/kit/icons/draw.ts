@@ -34,7 +34,7 @@ export function tracePath(sink: PathSink, data: string, size: number): void {
     }
 }
 
-/** An SVG circular arc as a centre and two angles. */
+/** An SVG circular arc as a center and two angles. */
 export function arcOf(x1: number, y1: number, radius: number, large: boolean, clockwise: boolean, x2: number, y2: number) {
     const dx = (x2 - x1) / 2, dy = (y2 - y1) / 2
     const half = Math.hypot(dx, dy)

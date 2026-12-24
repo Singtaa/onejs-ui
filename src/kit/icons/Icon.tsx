@@ -12,7 +12,7 @@ export interface IconProps {
     name: IconName
     size?: number
     tone?: IconTone
-    /** A colour of your own, in place of `tone`. */
+    /** A color of your own, in place of `tone`. */
     color?: string
     /** Line thickness on the 24 unit grid. Default 2. A theme's own picture has none. */
     weight?: number
