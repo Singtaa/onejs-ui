@@ -58,7 +58,7 @@ function Blocks({ part, color, shape }: { part: number; color: string; shape: Ba
     const [size, setSize] = useState({ width: 0, height: 0 })
     useDrawing(ref, (p) => {
         const lean = shape.lean ?? 0
-        for (const block of blocksOf(size.width, part, shape.step ?? 8, shape.gap ?? 2)) {
+        for (const block of blocksOf(size.width - lean, part, shape.step ?? 8, shape.gap ?? 2)) {
             p.fillColor(color, block.lit ? 1 : 0.16).beginPath()
                 .moveTo(block.x + lean, 0).lineTo(block.x + block.width + lean, 0).lineTo(block.x + block.width, size.height).lineTo(block.x, size.height).closePath().fill()
         }
