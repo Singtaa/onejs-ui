@@ -4,7 +4,7 @@
 .track { overflow: hidden; }
 .fill, .trail { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition-property: translate; transition-duration: 180ms; transition-timing-function: ease-out; }
 .trail { transition-duration: 420ms; transition-delay: 260ms; opacity: 0.45; }
-.ground { background-color: var(--ojs-inset); }
+.ground { background-color: var(--ojs-bar-ground); }
 .health { background-color: var(--ojs-health); }
 .mana { background-color: var(--ojs-mana); }
 .energy { background-color: var(--ojs-energy); }

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { View, type Texture, type ViewStyle } from "onejs-react"
 import { Art, Ornaments, padOf, sides, useArt } from "../art"
 import { Icon, type IconName } from "../icons"
+import { ItemPicture } from "../items/ItemPicture"
 import { Bar, type BarKind } from "./Bar"
 import { Say } from "./Say"
 import { CooldownShade, useCooling, type CooldownTime } from "./Cooldown"
@@ -75,7 +76,7 @@ export function Aura({ picture, icon = "bolt", time, size = 36, style }: { pictu
     return (
         <View pickingMode="Ignore" style={{ width: size, height: size, flexShrink: 0, marginRight: 4, alignItems: "center", justifyContent: "center", ...style }}>
             <Art name="slot" />
-            {face ? <View pickingMode="Ignore" style={{ width: size * 0.8, height: size * 0.8, backgroundImage: face }} /> : <Icon name={icon} size={size * 0.56} tone="onInset" />}
+            {face ? <ItemPicture item={{ name: "", picture: face }} size={size * 0.8} /> : <Icon name={icon} size={size * 0.56} tone="onSlot" />}
             {cooling && time ? <CooldownShade time={time} size={size} inset={3} /> : null}
         </View>
     )

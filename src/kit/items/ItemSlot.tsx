@@ -5,7 +5,7 @@ import { usePointerDrag } from "../drag"
 import { Icon, type IconName } from "../icons"
 import { useScreen } from "../screen"
 import { Press } from "../parts/Press"
-import { Say } from "../parts/Say"
+import { Count } from "./Count"
 import { ItemPicture } from "./ItemPicture"
 import { ItemTooltip } from "./ItemTooltip"
 import { useItemDrag } from "./ItemDrag"
@@ -58,6 +58,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
         onMove: (_dx, _dy, e) => drag?.move(e.x, e.y),
         onEnd: (e, moved) => { if (moved) drag?.end(e.x, e.y) },
     })
+    // A press that empties the slot still has to let go of the pointer, so only its start asks for an item.
     const movable = drag !== null && place !== undefined && has && !disabled
 
     return (
@@ -68,7 +69,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             onClick={(e) => { if (dragged.current) dragged.current = false; else onClick?.(e) }}
             onFocus={() => { shown.current = true; show() }}
             onBlur={() => { shown.current = false; hide() }}
-            {...(movable ? pull : null)}
+            {...pull}
             onPointerDown={(e) => { dragged.current = false; if (movable) pull.onPointerDown(e) }}
             onPointerEnter={() => { shown.current = true; if (drag?.from == null) show() }}
             onPointerLeave={() => { shown.current = false; hide() }}
@@ -77,11 +78,11 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             {has ? (
                 <ItemPicture item={item} size={side * 0.82} style={drag?.from === place && place !== undefined ? { opacity: 0.3 } : undefined} />
             ) : locked ? (
-                <Icon name="lock" size={side * 0.4} tone="muted" />
+                <Icon name="lock" size={side * 0.4} tone="onSlot" style={{ opacity: 0.75 }} />
             ) : empty ? (
-                <Icon name={empty} size={side * 0.5} tone="muted" style={{ opacity: 0.6 }} />
+                <Icon name={empty} size={side * 0.5} tone="onSlot" style={{ opacity: 0.45 }} />
             ) : null}
-            {has && item.count !== undefined && item.count > 1 ? <Say as="count" style={{ position: "absolute", right: side * 0.1, bottom: side * 0.06 }}>{item.count}</Say> : null}
+            {has && item.count !== undefined && item.count > 1 ? <Count of={item.count} side={side} /> : null}
             {fresh && has ? <View pickingMode="Ignore" style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16 }}><Art name="badge" round={8} /></View> : null}
             {selected ? <Art name="slotSelected" /> : null}
         </Press>

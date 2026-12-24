@@ -18,18 +18,17 @@ export interface SayProps {
     children?: ReactNode
 }
 
-const TITLE_FONT = new Set<TextRole>(["title", "head"])
-const NUMBER_FONT = new Set<TextRole>(["count", "number"])
-
 /** Words, in the theme's font for what they are for. */
 export function Say({ as = "label", tone, align, style, children }: SayProps) {
     const art = useArt()
-    const font = art.font(TITLE_FONT.has(as) ? "title" : NUMBER_FONT.has(as) ? "number" : "body")
+    const font = art.font(as)
+    const step = art.metrics.fontStep
+    const size = step > 0 && typeof style?.fontSize === "number" ? { fontSize: Math.max(1, Math.round(style.fontSize / step)) * step } : null
     return (
         <Text
             pickingMode="Ignore"
             className={cx(styles.say, styles[as], tone ? styles[tone] : undefined, align === "center" ? styles.center : align === "right" ? styles.right : undefined)}
-            style={{ ...(font ? { fontFamily: font } : null), ...art.text(as), ...style }}
+            style={{ ...(font ? { fontFamily: font } : null), ...art.text(as), ...style, ...size }}
             text={wordsOf(children)}
         />
     )

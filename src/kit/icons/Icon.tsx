@@ -5,7 +5,7 @@ import { withKitTokens } from "../../theme/kitTokens"
 import { ICONS, type IconName, type IconShape } from "./paths"
 import { tracePath } from "./draw"
 
-export type IconTone = "fg" | "muted" | "accent" | "onTitle" | "onInset" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected" | "onTooltip"
+export type IconTone = "fg" | "muted" | "accent" | "onTitle" | "onInset" | "onSlot" | "onButton" | "onPrimary" | "onDanger" | "onTab" | "onSelected" | "onTooltip"
 
 export interface IconProps {
     name: IconName
@@ -42,6 +42,5 @@ export function Icon({ name, size = 24, tone = "fg", color, weight = 2, style }:
 
 function toneColor(theme: ReturnType<typeof withKitTokens>, tone: IconTone): string {
     if (tone === "muted") return theme.fgMuted
-    if (tone === "accent") return theme.selected!
     return theme[tone]!
 }

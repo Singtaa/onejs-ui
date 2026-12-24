@@ -1,8 +1,10 @@
 import type { ReactNode } from "react"
 import { View, type ViewProps } from "onejs-react"
+import type { ElementRef } from "../../utils/elementRef"
 import { Art, Ornaments, padOf, useArt } from "../art"
 
-export interface PanelProps extends ViewProps {
+export interface PanelProps extends Omit<ViewProps, "ref"> {
+    ref?: ElementRef<"View">
     /** `raised` is a frame of its own, `inset` is sunk into what it is in, `plain` only spaces its content. */
     kind?: "raised" | "inset" | "plain"
     children?: ReactNode

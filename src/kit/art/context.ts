@@ -11,7 +11,7 @@ export interface LoadedArt {
     picture: (name: string | undefined) => Texture | undefined
     /** An item's picture, by the name the theme gives it. */
     item: (name: string) => Texture | undefined
-    font: (which: "body" | "title" | "number") => Font | undefined
+    font: (role: TextRole) => Font | undefined
     text: (role: TextRole) => ViewStyle | undefined
     metrics: KitMetrics
     motion: KitMotion
@@ -33,8 +33,9 @@ export function describeArt(art: ThemeArt | undefined): LoadedArt {
         has: (name) => usable(name) !== undefined,
         picture,
         item: (name) => picture(art?.items?.[name]),
-        font: (which) => {
-            const name = art?.fonts?.[which] ?? art?.fonts?.body
+        font: (role) => {
+            const kind = role === "head" ? "title" : role === "count" ? "number" : role === "tab" ? "button" : undefined
+            const name = art?.fonts?.[role] ?? (kind && art?.fonts?.[kind]) ?? art?.fonts?.body
             return name === undefined ? undefined : getFont(folder + name)
         },
         text: (role) => art?.text?.[role],

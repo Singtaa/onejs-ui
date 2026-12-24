@@ -32,12 +32,14 @@ export function Bar({ value, max, kind = "health", color, label = false, height,
     const part = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
     const tall = height ?? art.metrics.bar
     const [top, right, bottom, left] = sides(art.piece("barFrame")?.pad ?? 0)
+    const ground = art.has("barGround")
     const words = label === true ? `${Math.round(value)} / ${Math.round(max)}` : label
     // Each picture is as long as the whole bar and slides, so its end is never squeezed.
     const slide = { translate: [`${(part - 1) * 100}%`, 0] as [string, number] }
     return (
         <View pickingMode="Ignore" style={{ height: tall, flexShrink: 0, justifyContent: "center", ...style }}>
-            <View pickingMode="Ignore" className={cx(styles.track, styles.ground)} style={{ position: "absolute", top, right, bottom, left, borderRadius: art.has("barFrame") ? 0 : tall / 2 }}>
+            {ground ? <Art name="barGround" /> : null}
+            <View pickingMode="Ignore" className={cx(styles.track, ground ? undefined : styles.ground)} style={{ position: "absolute", top, right, bottom, left, borderRadius: art.has("barFrame") ? 0 : tall / 2 }}>
                 {art.barShape.step ? <Blocks part={part} color={paint} shape={art.barShape} /> : (
                     <>
                         {trail ? <View pickingMode="Ignore" className={styles.trail} style={{ ...slide, backgroundColor: paint }} /> : null}

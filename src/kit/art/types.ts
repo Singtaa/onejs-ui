@@ -8,8 +8,8 @@ export type PieceName =
     | "window" | "title" | "crest" | "close" | "panel" | "inset" | "banner" | "divider" | "tooltip" | "toast"
     | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
     | "slot" | "slotCommon" | "slotUncommon" | "slotRare" | "slotEpic" | "slotLegendary" | "slotSelected"
-    | "actionBar" | "keycap" | "badge"
-    | "barFrame" | "barFill" | "barTip" | "portrait" | "unitFrame" | "coin"
+    | "actionBar" | "keycap" | "badge" | "count" | "glint"
+    | "barFrame" | "barGround" | "barFill" | "barTip" | "portrait" | "unitFrame" | "coin"
     | "checkbox" | "checkboxOn" | "radio" | "radioOn" | "switch" | "switchOn" | "knob"
     | "rail" | "railFill" | "thumb" | "scrollRail" | "scrollThumb"
 
@@ -51,6 +51,8 @@ export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" |
 
 /** Sizes the kit lays its parts out with, in units. Each has a default. */
 export interface KitMetrics {
+    /** Sizes of words set by a part are rounded to a multiple of this, for a font made of whole pixels. 0 leaves them. */
+    fontStep: number
     slot: number
     slotGap: number
     bar: number
@@ -116,6 +118,8 @@ export interface KitMotion {
     /** A part's size under the pointer, and while held. */
     over: number
     down: number
+    /** The `glint` piece's way across a title or a main button. */
+    glint: { ms: number; ease: Entrance["ease"] }
     /** How far a held button sinks. */
     sink: number
 }
@@ -138,8 +142,8 @@ export interface ThemeArt {
     /** Draw pictures without smoothing, for pixel art. */
     crisp?: boolean
     pieces: Partial<Record<PieceName, ArtPiece>>
-    /** Font names, loaded as the pictures are. */
-    fonts?: { body?: string; title?: string; number?: string }
+    /** Font names, loaded as the pictures are. A role with none of its own takes another's: `tab` the `button`'s, `head` the `title`'s, `count` the `number`'s, the rest `body`'s. */
+    fonts?: { body?: string; title?: string; number?: string } & Partial<Record<TextRole, string>>
     /** Each role's own size, spacing, outline and so on. */
     text?: Partial<Record<TextRole, ViewStyle>>
     metrics?: Partial<KitMetrics>
@@ -153,7 +157,7 @@ export interface ThemeArt {
 }
 
 export const DEFAULT_METRICS: KitMetrics = {
-    slot: 64, slotGap: 8, bar: 24,
+    fontStep: 0, slot: 64, slotGap: 8, bar: 24,
     title: 56, titleRise: 0, titleInset: 0, titleEnd: 0, titleAlign: "center", close: 36, closeAt: [10, 10],
     buttonSm: 36, buttonMd: 48, buttonLg: 60,
     tab: 44, tabGap: 4, tabOverlap: 0, row: 48,
@@ -166,6 +170,7 @@ export const DEFAULT_MOTION: KitMotion = {
     tooltip: { ms: 90, ease: "out", y: 4 },
     toast: { ms: 220, ease: "out", y: -20 },
     over: 1, down: 1, sink: 1,
+    glint: { ms: 700, ease: "out" },
 }
 
 export function sides(value: Sides | undefined): readonly [number, number, number, number] {

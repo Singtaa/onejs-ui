@@ -11,11 +11,11 @@ export interface Notice { title: string; text?: string; picture?: string | Textu
 
 const NoticeContext = createContext<(notice: Notice) => void>(() => {})
 
-/** Shows a short message at the top of the screen: an item found, a quest done. */
+/** Shows a short message at the edge of the screen: an item found, a quest done. */
 export const useNotice = () => useContext(NoticeContext)
 
 /** Goes inside the `GameScreen`, around what calls `useNotice`. */
-export function Notices({ children, most = 3 }: { children?: ReactNode; most?: number }) {
+export function Notices({ children, most = 3, place = "top" }: { children?: ReactNode; most?: number; place?: "top" | "bottom" }) {
     const { motion } = useArt()
     const [shown, setShown] = useState<(Notice & { id: number })[]>([])
     const next = useRef(0)
@@ -29,8 +29,8 @@ export function Notices({ children, most = 3 }: { children?: ReactNode; most?: n
             {children}
             {shown.length === 0 ? null : (
                 <OnTop>
-                    <View pickingMode="Ignore" style={{ position: "absolute", top: 24, left: 0, right: 0, alignItems: "center" }}>
-                        {shown.map((notice) => <Appear key={notice.id} from={motion.toast} pickingMode="Ignore" style={{ marginBottom: 8 }}><NoticeCard {...notice} /></Appear>)}
+                    <View pickingMode="Ignore" style={{ position: "absolute", [place]: 24, left: 0, right: 0, alignItems: "center" }}>
+                        {shown.map((notice) => <Appear key={notice.id} from={place === "top" ? motion.toast : { ...motion.toast, y: -(motion.toast.y ?? 0) }} pickingMode="Ignore" style={{ [place === "top" ? "marginBottom" : "marginTop"]: 14 }}><NoticeCard {...notice} /></Appear>)}
                     </View>
                 </OnTop>
             )}

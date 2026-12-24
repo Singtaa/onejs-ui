@@ -30,8 +30,9 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         if (!scrolls) return
         let frame = 0
         let last = -1
+        const scroller = view.current?.verticalScroller
         const follow = () => {
-            const offset = view.current?.verticalScroller?.value ?? 0
+            const offset = scroller?.value ?? 0
             if (offset !== last) {
                 last = offset
                 const now = thumbOf(offset, live.current.view, live.current.content)

@@ -212,6 +212,8 @@ export interface ThemeTokens {
   inset?: string
   /** Falls back to `fg`. */
   onInset?: string
+  /** A sign in a slot. */
+  onSlot?: string
   /** The chosen tab, row or slot. Falls back to `primary`. */
   selected?: string
   /** Words and signs that stand out on a panel: a speaker's name. Falls back to `selected`. */
@@ -237,6 +239,10 @@ export interface ThemeTokens {
   onTooltipLegendary?: string
   /** Text on a bar, over both its fill and its ground. */
   onBar?: string
+  /** The empty part of a bar. */
+  barGround?: string
+  /** The dimming behind a popup. */
+  scrim?: string
 
   // Rarity. The same five in every theme.
   common?: string

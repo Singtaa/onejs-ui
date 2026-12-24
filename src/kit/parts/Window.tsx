@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from "react"
 import { View, type ViewStyle } from "onejs-react"
-import { Appear, Art, moveElement, Ornaments, padOf, useArt } from "../art"
+import { Appear, Art, Glint, moveElement, Ornaments, padOf, useArt } from "../art"
 import { Icon } from "../icons"
 import { usePointerDrag } from "../drag"
 import { useScreen } from "../screen"
@@ -46,6 +46,7 @@ export function Window({ title, onClose, draggable = false, footer, width, heigh
                     style={{ height: metrics.title, marginTop: -metrics.titleRise, marginLeft: metrics.titleInset, marginRight: metrics.titleInset + (onClose ? metrics.titleEnd : 0), flexShrink: 0, justifyContent: "center" }}
                 >
                     <Art name="title" />
+                    <Glint play={1} />
                     <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", justifyContent: metrics.titleAlign === "left" ? "flex-start" : "center", ...padOf(art.piece("title"), 0) }}>
                         {art.titleMark ? <Say as="title" tone="accent" style={{ marginRight: 8 }}>{art.titleMark}</Say> : null}
                         <Say as="title">{title}</Say>

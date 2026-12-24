@@ -34,9 +34,9 @@ import { royalTheme } from "./royalTheme"
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |
 | Screens | `Menu`, `Confirm`, `Popup`, `Dialogue`, `Shop`, `SettingRow`, `KeyBind` |
 | Controls | `KitButton` (`intent`: primary, secondary, danger; `size`: sm, md, lg; `icon`), `IconButton`, `Check`, `Pick` (all in sight), `Choice` (between two arrows), `Toggle`, `Range`, `Stepper`, `Field` |
-| Messages | `Notices` inside the `GameScreen`, then `useNotice()` to show one; `NoticeCard` alone |
+| Messages | `Notices` (`place`: top, bottom) inside the `GameScreen`, then `useNotice()` to show one; `NoticeCard` alone |
 | Words and signs | `Say` (`as` a role, `tone`), `Icon` (`ICONS` lists the names) |
-| For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `padOf`, `useArt()` |
+| For parts of your own | `Press`, `Art`, `FocusRing`, `HOST_CLASS`, `Ornaments`, `Appear`, `moveElement`, `padOf`, `useArt()` |
 
 An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `kind`, `stats`, `text`, `needs`, `price`. Your own item type can carry more.
 
@@ -64,13 +64,16 @@ All optional. A theme from before the kit gets each one from a token it already 
 | Token | For | Falls back to |
 |---|---|---|
 | `titleBg` `onTitle` | title bars | `surfaceRaised`, `fg` |
-| `inset` `onInset` | sunk areas: grids, fields, bar grounds | `bg`, `fg` |
+| `inset` `onInset` | sunk areas: grids, fields | `bg`, `fg` |
+| `barGround` | the empty part of a bar | `inset` |
 | `selected` `onSelected` | chosen tabs, rows, slots | `primary`, `onPrimary` |
 | `accent` | a word that stands out: a speaker's name, the title's mark | `selected` |
+| `onSlot` | a sign in a slot: a lock, what belongs there | `onInset` |
 | `onButton` `onTab` | words on plain buttons and on tabs | `fg` |
 | `tooltipBg` `onTooltip` `onTooltipMuted` | tooltips | `overlay`, `fg`, `fgMuted` |
 | `onTooltipGain` `onTooltipLoss` `onTooltipUncommon` to `onTooltipLegendary` | the same meanings, readable on the tooltip's ground | `gain`, `loss`, the rarities |
 | `onBar` | words on bars | white |
+| `scrim` | the dimming behind a popup | black, half clear |
 | `common` `uncommon` `rare` `epic` `legendary` | rarity | grey, green, blue, violet, orange |
 | `health` `mana` `energy` `xp` `shield` | bars | red, blue, yellow, green, white |
 | `gain` `loss` | stats up and down | `success`, `danger` |
@@ -85,14 +88,14 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 |---|---|
 | `folder` | put before every picture and font name, such as `Singtaa.RoyalTheme/` |
 | `density` | picture pixels to a unit. Default 2, exact at 4K |
-| `crisp` | no smoothing, for pixel art |
+| `crisp` | no smoothing, for pixel art. |
 | `pieces` | the table of parts, below |
-| `fonts` | `body`, `title`, `number` |
+| `fonts` | `body`, `title`, `number`, and any role of `text`, such as `button` (which `tab` follows) |
 | `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab` |
-| `metrics` | sizes in units, below |
+| `metrics` | sizes in units, below. `fontStep` rounds the sizes of words a part sets, for a pixel font |
 | `titleMark` | goes before a title's words, such as `//` |
 | `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
-| `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed |
+| `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed; `glint`: `ms`, `ease` |
 | `barShape` | a fill in blocks: `step`, `gap`, `lean` |
 | `items` | item pictures and faces by name |
 
@@ -104,10 +107,10 @@ A name a theme leaves out is drawn flat from its tokens.
 
 | Group | Names |
 |---|---|
-| Frames | `window` `title` `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
+| Frames | `window` `title` `glint` (a light that crosses a title as it opens and a main button under the pointer) `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
 | Buttons | `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
 | Slots | `slot` `slotCommon` `slotUncommon` `slotRare` `slotEpic` `slotLegendary` `slotSelected` |
-| Bars | `barFrame` `barFill` `barTip` `portrait` `coin` `keycap` `badge` |
+| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `portrait` `coin` `keycap` `badge` `count` (behind how many, on a slot) |
 | Controls | `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
 
 ```ts

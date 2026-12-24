@@ -3,11 +3,11 @@ import { View, type PointerEventData, type Texture, type ViewStyle } from "onejs
 import { Art, Ornaments, padOf, useArt } from "../art"
 import { Icon, type IconName } from "../icons"
 import { useScreen } from "../screen"
+import { Count } from "../items/Count"
 import { ItemPicture } from "../items/ItemPicture"
 import { CooldownShade, useCooling, type CooldownTime } from "./Cooldown"
 import { KeyCap } from "./KeyCap"
 import { Press } from "./Press"
-import { Say } from "./Say"
 
 export interface ActionSlotProps {
     /** Names it, and is read from the theme's items when there is a picture of that name. */
@@ -38,10 +38,10 @@ export function ActionSlot({ name, picture, icon, keyName, cooldown, charges, ac
     const show = () => { if (tip) screen.showTip(ref.current, tip) }
     return (
         <Press ref={ref} art="slot" disabled={disabled} onClick={cooling ? undefined : onClick} onPointerEnter={show} onPointerLeave={hide} onFocus={show} onBlur={hide} style={{ width: side, height: side, marginLeft: metrics.slotGap / 2, marginRight: metrics.slotGap / 2, ...style }}>
-            {picture === undefined && icon ? <Icon name={icon} size={side * 0.55} tone={disabled ? "muted" : "onInset"} /> : <ItemPicture item={{ name, picture }} size={side * 0.82} style={disabled ? { opacity: 0.4 } : undefined} />}
+            {picture === undefined && icon ? <Icon name={icon} size={side * 0.55} tone="onSlot" style={disabled ? { opacity: 0.4 } : undefined} /> : <ItemPicture item={{ name, picture }} size={side * 0.82} style={disabled ? { opacity: 0.4 } : undefined} />}
             {cooling && cooldown ? <CooldownShade time={cooldown} size={side} /> : null}
             {active ? <Art name="slotSelected" /> : null}
-            {charges === undefined ? null : <Say as="count" style={{ position: "absolute", right: side * 0.1, bottom: side * 0.06 }}>{charges}</Say>}
+            {charges === undefined ? null : <Count of={charges} side={side} />}
             {keyName ? <KeyCap of={keyName} size={22} style={{ position: "absolute", left: -4, top: -6 }} /> : null}
         </Press>
     )

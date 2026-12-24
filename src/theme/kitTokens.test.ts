@@ -9,6 +9,7 @@ test("a theme from before the kit gets every kit colour from its own", () => {
     assert.equal(full.inset, darkTheme.bg)
     assert.equal(full.onTab, darkTheme.fg)
     assert.equal(full.gain, darkTheme.success)
+    assert.ok(full.scrim)
     assert.equal(full.fg, darkTheme.fg)
 })
 
