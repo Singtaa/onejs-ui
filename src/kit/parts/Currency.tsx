@@ -16,9 +16,9 @@ export interface PriceProps {
 export function Price({ amount, have, tone = "onInset", size = 20, style }: PriceProps) {
     const short = have !== undefined && have < amount
     return (
-        <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", ...style }}>
+        <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", flexShrink: 0, ...style }}>
             <Coin size={size} />
-            <Say as="number" tone={short ? "loss" : tone} style={{ marginLeft: 6 }}>{amount.toLocaleString("en-US")}</Say>
+            <Say as="number" tone={short ? "loss" : tone} style={{ marginLeft: 6, flexShrink: 0 }}>{amount.toLocaleString("en-US")}</Say>
         </View>
     )
 }

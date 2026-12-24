@@ -24,27 +24,32 @@ export interface ShopProps<T extends ItemLook> {
 /** What is for sale: a row each with picture, name, what it is, price and main number. A press buys. */
 export function Shop<T extends ItemLook>({ items, have, onBuy, columns = 2, closed, style }: ShopProps<T>) {
     const { metrics } = useArt()
+    const [width, setWidth] = useState(0)
+    // With less room than this for the words, the main number moves under the name.
+    const narrow = (width - (columns - 1) * metrics.slotGap) / columns < metrics.slot + 226
     const lines = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) => items.slice(row * columns, (row + 1) * columns))
     return (
         <ScrollArea style={style}>
-            {lines.map((line, row) => (
-                <View key={row} style={{ flexDirection: "row", marginTop: row === 0 ? 0 : metrics.slotGap }}>
-                    {Array.from({ length: columns }, (_, column) => {
-                        const item = line[column]
-                        const gap = column === 0 ? 0 : metrics.slotGap
-                        return item === undefined
-                            ? <View key={column} style={{ flexGrow: 1, flexBasis: 0, padding: CARD_PAD, marginLeft: gap }} />
-                            : <ShopCard key={column} item={item} have={have} closed={closed?.(item)} onBuy={() => onBuy(item, row * columns + column)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
-                    })}
-                </View>
-            ))}
+            <View onGeometryChanged={(e) => { const across = e.newRect.width; if (e.target === e.currentTarget) setWidth(across) }} style={{ visibility: width > 0 ? "visible" : "hidden" }}>
+                {lines.map((line, row) => (
+                    <View key={row} style={{ flexDirection: "row", marginTop: row === 0 ? 0 : metrics.slotGap }}>
+                        {Array.from({ length: columns }, (_, column) => {
+                            const item = line[column]
+                            const gap = column === 0 ? 0 : metrics.slotGap
+                            return item === undefined
+                                ? <View key={column} style={{ flexGrow: 1, flexBasis: 0, padding: CARD_PAD, marginLeft: gap }} />
+                                : <ShopCard key={column} item={item} have={have} narrow={narrow} closed={closed?.(item)} onBuy={() => onBuy(item, row * columns + column)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
+                        })}
+                    </View>
+                ))}
+            </View>
         </ScrollArea>
     )
 }
 
 const CARD_PAD = 8
 
-function ShopCard({ item, have, closed, onBuy, style }: { item: ItemLook; have: number; closed?: string; onBuy: () => string | void; style?: ViewStyle }) {
+function ShopCard({ item, have, narrow, closed, onBuy, style }: { item: ItemLook; have: number; narrow: boolean; closed?: string; onBuy: () => string | void; style?: ViewStyle }) {
     const { metrics } = useArt()
     const words = useWords()
     const [refused, setRefused] = useState<string | null>(null)
@@ -59,6 +64,7 @@ function ShopCard({ item, have, closed, onBuy, style }: { item: ItemLook; have: 
     }
     const main = item.stats?.find((stat) => stat.value !== 0)
     const about = item.use ?? [item.slot, item.kind].filter(Boolean).join(" · ")
+    const better = main?.change && main.change > 0 ? <Icon name="up" size={narrow ? 15 : 18} tone="gain" weight={3} style={{ marginRight: 2 }} /> : null
     // The whole card takes a press. Keys and a gamepad land on its slot.
     return (
         <View className={HOST_CLASS} onClick={closed === undefined ? press : undefined} style={{ flexDirection: "row", alignItems: "center", padding: CARD_PAD, ...style }}>
@@ -66,14 +72,20 @@ function ShopCard({ item, have, closed, onBuy, style }: { item: ItemLook; have: 
             <ItemSlot item={item} size={metrics.slot} disabled={closed !== undefined} onClick={(e) => { e.stopPropagation(); press() }} hint={closed} />
             <View pickingMode="Ignore" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: 10 }}>
                 <Say tone="onInset" style={{ whiteSpace: "normal" }}>{item.name}</Say>
-                {about ? <Say as="small" tone="muted">{about}</Say> : null}
+                {main && narrow ? (
+                    <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center" }}>
+                        {better}
+                        <Say as="small" tone="onInset" style={{ marginRight: 5 }}>{main.value}</Say>
+                        <Say as="small" tone="muted">{main.label}</Say>
+                    </View>
+                ) : about ? <Say as="small" tone="muted">{about}</Say> : null}
                 {closed !== undefined ? <Say as="small" tone="muted">{closed}</Say> : refused !== null ? <Say as="small" tone="loss" style={{ marginTop: 2 }}>{refused}</Say> : <Price amount={price} have={have} style={{ marginTop: 2 }} />}
             </View>
-            {main ? (
+            {main && !narrow ? (
                 <View pickingMode="Ignore" style={{ flexShrink: 0, alignItems: "flex-end", marginLeft: 6, marginRight: 4 }}>
                     <Say as="small" tone="muted">{main.label}</Say>
                     <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center" }}>
-                        {main.change && main.change > 0 ? <Icon name="up" size={18} tone="gain" weight={3} style={{ marginRight: 2 }} /> : null}
+                        {better}
                         <Say as="name" tone="onInset">{main.value}</Say>
                     </View>
                 </View>

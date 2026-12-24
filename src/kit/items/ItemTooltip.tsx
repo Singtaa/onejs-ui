@@ -71,7 +71,7 @@ export function ItemTooltip({ item, hint, heading, width }: ItemTooltipProps) {
             {item.price !== undefined || does ? (
                 <>
                     <Divider style={{ marginTop: 10, marginBottom: 8 }} />
-                    <Line top={0} left={<Say as="label" tone="onTooltip">{does ?? ""}</Say>} right={item.price === undefined ? null : <Price amount={item.price} tone="onTooltip" />} />
+                    <Line top={0} left={<Say as="label" tone="onTooltip" style={{ flexShrink: 1, marginRight: 10, whiteSpace: "normal" }}>{does ?? ""}</Say>} right={item.price === undefined ? null : <Price amount={item.price} tone="onTooltip" />} />
                 </>
             ) : null}
         </Card>
