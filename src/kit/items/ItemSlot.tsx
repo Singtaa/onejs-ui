@@ -68,6 +68,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
         onStart: (e) => { dragged.current = true; hide(); if (has && place !== undefined) drag?.start(place, item, e.x, e.y) },
         onMove: (_dx, _dy, e) => drag?.move(e.x, e.y),
         onEnd: (e, moved) => { if (moved) drag?.end(e.x, e.y) },
+        onLost: () => drag?.cancel(),
     })
     // A press that empties the slot still has to let go of the pointer, so only its start asks for an item.
     const takes = place === undefined ? undefined : drag?.takes(place)
