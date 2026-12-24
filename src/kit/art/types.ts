@@ -38,6 +38,8 @@ export interface ArtPiece {
 /** A small picture repeated along one side of a piece, a whole number of times. Its size is a guide: it gives a little so that it fits. */
 export interface Trim {
     image: string
+    /** The picture while the part is disabled. */
+    off?: string
     width: number
     height: number
     side: "top" | "right" | "bottom" | "left"
@@ -185,7 +187,10 @@ export function pictureNames(art: ThemeArt): string[] {
         for (const name of [piece.image, piece.over, piece.down, piece.on, piece.onOver, piece.off]) {
             if (name) names.add(name)
         }
-        for (const trim of piece.trim ?? []) names.add(trim.image)
+        for (const trim of piece.trim ?? []) {
+            names.add(trim.image)
+            if (trim.off) names.add(trim.off)
+        }
     }
     for (const list of Object.values(art.ornaments ?? {})) for (const ornament of list) names.add(ornament.image)
     for (const name of Object.values(art.items ?? {})) names.add(name)

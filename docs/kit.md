@@ -124,7 +124,7 @@ button: { image: "button.png", over: "button-over.png", down: "button-down.png",
 | `slice` | what must not stretch, from each edge |
 | `outset` | how far the picture reaches past the part's own box: a shadow, a glow |
 | `pad` | the room inside for what the part holds |
-| `trim` | small pictures repeated along a side, a whole number of times: `image`, `width`, `height`, `side`, `in` (how far inside the edge, below zero hangs out), `ends` (free at the start and end) |
+| `trim` | small pictures repeated along a side, a whole number of times: `image`, `off` (while disabled), `width`, `height`, `side`, `in` (how far inside the edge, below zero hangs out), `ends` (free at the start and end) |
 
 Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` in greys: the kit colours it for each kind of bar.
 

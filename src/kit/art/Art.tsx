@@ -64,7 +64,7 @@ export function Art({ name, on = false, disabled = false, tint, round, style }: 
             <Layer picture={rest} style={greyed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
             {over ? <Layer picture={over} style={base} className={styles.over} /> : null}
             {down ? <Layer picture={down} style={base} className={styles.down} /> : null}
-            {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={art.picture(trim.image)} opacity={greyed ? 0.45 : 1} />)}
+            {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={(disabled ? art.picture(trim.off) : undefined) ?? art.picture(trim.image)} opacity={greyed ? 0.45 : 1} />)}
         </>
     )
 }
