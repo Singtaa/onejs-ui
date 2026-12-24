@@ -28,7 +28,7 @@ import { royalTheme } from "./royalTheme"
 | Group | Parts |
 |---|---|
 | Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
-| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`), `ItemGrid`, `ItemDrag` around the slots that swap, `ItemTooltip`, `ItemPicture`, `Currency`, `Price` |
+| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`), `ItemGrid`, `ItemDrag` around the slots that swap, `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemPicture`, `Currency`, `Price` |
 | Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura` |
 | Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |

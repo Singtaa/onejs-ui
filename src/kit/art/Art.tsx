@@ -57,7 +57,8 @@ export function Art({ name, on = false, disabled = false, tint, round, style }: 
     const base = artStyle(piece, art.density, tint, style)
     const rest = art.picture(disabled ? piece.off : on ? piece.on : undefined) ?? art.picture(piece.image)
     const over = disabled ? undefined : art.picture(on ? piece.onOver : piece.over)
-    const down = disabled ? undefined : art.picture(piece.down)
+    // The held picture is the resting part pressed in; a chosen one with a picture of its own keeps it.
+    const down = disabled || (on && piece.on !== undefined) ? undefined : art.picture(piece.down)
     const greyed = disabled && piece.off === undefined
     return (
         <>
