@@ -7,6 +7,9 @@ import { Overlay } from "../../foundation/overlay"
 import { FocusScope, RING_CLASS } from "../../foundation/focus"
 import { useMenuNavigation } from "../../foundation/menu"
 import { useOpenState } from "../../foundation/state"
+import { useArt, useSurface } from "../../kit/art"
+import { Icon } from "../../kit/icons"
+import { Say } from "../../kit/parts/Say"
 import styles from "./Select.module.uss"
 
 export interface SelectOption {
@@ -68,6 +71,9 @@ export function Select({
 }: SelectProps) {
   const anchorRef = useRef<any>(null)
   const { open, setOpen } = useOpenState({ open: openProp, defaultOpen, onOpenChange })
+  const surface = useSurface("panel")
+  const drawn = useArt().has("button")
+  const tone = disabled ? "muted" : "onButton"
   const selected = options.find((o) => o.value === value)
 
   // One path for both pointer and keyboard, so a consumer's handler cannot tell
@@ -99,8 +105,8 @@ export function Select({
     <View ref={anchorRef}>
       <Button intent="secondary" disabled={disabled} onClick={() => setOpen(!open)}>
         <View className={styles.trigger}>
-          <Text className={styles.triggerLabel}>{selected?.label ?? placeholder}</Text>
-          <Text className={styles.caret}>⌄</Text>
+          {drawn ? <Say as="button" tone={tone}>{selected?.label ?? placeholder}</Say> : <Text className={styles.triggerLabel}>{selected?.label ?? placeholder}</Text>}
+          {drawn ? <Icon name="down" size={18} tone={tone} style={{ marginLeft: 10 }} /> : <Text className={styles.caret}>⌄</Text>}
         </View>
       </Button>
 
@@ -112,7 +118,8 @@ export function Select({
         onOpenChange={setOpen}
       >
         <FocusScope>
-          <View className={cx(styles.menu, RING_CLASS)} {...menuProps}>
+          <View className={cx(styles.menu, RING_CLASS)} style={surface.style} {...menuProps}>
+            {surface.art}
             {options.map((opt, i) => (
               <View
                 key={opt.value}

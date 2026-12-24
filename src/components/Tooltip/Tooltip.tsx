@@ -2,6 +2,8 @@ import { useRef, type ReactNode } from "react"
 import { View, Text } from "onejs-react"
 import { Overlay, type OverlayPlacement } from "../../foundation/overlay"
 import { useOpenState } from "../../foundation/state"
+import { useSurface } from "../../kit/art"
+import { Say } from "../../kit/parts/Say"
 import styles from "./Tooltip.module.uss"
 
 export interface TooltipProps {
@@ -35,6 +37,8 @@ export function Tooltip({
   const anchorRef = useRef<any>(null)
   const { open, setOpen } = useOpenState({ open: openProp, defaultOpen, onOpenChange })
 
+  const surface = useSurface("tooltip")
+
   return (
     <View
       ref={anchorRef}
@@ -51,8 +55,9 @@ export function Tooltip({
         dismissOnOutsidePress={false}
         dismissOnEscape={false}
       >
-        <View className={styles.tooltip}>
-          <Text className={styles.text}>{label}</Text>
+        <View className={styles.tooltip} style={surface.style}>
+          {surface.art}
+          {surface.art ? <Say as="body" tone="onTooltip">{label}</Say> : <Text className={styles.text}>{label}</Text>}
         </View>
       </Overlay>
     </View>

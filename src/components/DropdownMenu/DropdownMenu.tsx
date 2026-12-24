@@ -17,6 +17,7 @@ import { FocusScope, RING_CLASS } from "../../foundation/focus"
 import { useMenuNavigation } from "../../foundation/menu"
 import { useOpenState } from "../../foundation/state"
 import { menuItemIntent, type MenuItemIntent } from "../../utils/intent"
+import { useSurface } from "../../kit/art"
 import styles from "./DropdownMenu.module.uss"
 
 /** What a MenuItem registers about itself so the menu can drive it by index. */
@@ -153,6 +154,7 @@ export function DropdownMenu({
     [setOpen, register, update, activeIndex, setActiveIndex, indexOf]
   )
 
+  const surface = useSurface("panel")
   const triggerProps = useTriggerActivation(() => setOpen(!isOpen))
 
   return (
@@ -167,7 +169,8 @@ export function DropdownMenu({
         onOpenChange={setOpen}
       >
         <FocusScope>
-          <View className={cx(styles.menu, RING_CLASS, className)} {...menuProps}>
+          <View className={cx(styles.menu, RING_CLASS, className)} style={surface.style} {...menuProps}>
+            {surface.art}
             <MenuContext.Provider value={ctx}>{children}</MenuContext.Provider>
           </View>
         </FocusScope>

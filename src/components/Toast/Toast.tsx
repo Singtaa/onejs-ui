@@ -5,6 +5,8 @@ import { View, Text, Portal } from "onejs-react"
 import { cx } from "../../utils/cx"
 import { motion } from "../../foundation/motion"
 import { toastIntent, type StatusIntent, type ToastTone } from "../../utils/intent"
+import { useSurface } from "../../kit/art"
+import { useTheme } from "../../theme"
 import styles from "./Toast.module.uss"
 
 export type { ToastTone }
@@ -100,6 +102,9 @@ const TOAST_EXIT_MS = 200
 
 function ToastView({ item, onRemove }: { item: ToastItem; onRemove: (id: number) => void }) {
   const [shown, setShown] = useState(false)
+  const surface = useSurface("toast")
+  const { tokens } = useTheme()
+  const intent = toastIntent(item.intent, item.tone)
   const leaving = useRef(false)
 
   const close = useCallback(() => {
@@ -121,9 +126,13 @@ function ToastView({ item, onRemove }: { item: ToastItem; onRemove: (id: number)
 
   return (
     <View
-      className={cx(styles.toast, INTENT[toastIntent(item.intent, item.tone)], motion.fade, shown ? motion.fadeOpen : motion.fadeClosed)}
+      className={cx(styles.toast, INTENT[intent], motion.fade, shown ? motion.fadeOpen : motion.fadeClosed)}
+      style={surface.style}
       onClick={close}
     >
+      {surface.art}
+      {/* The colour of the edge, which the art covers */}
+      {surface.art && intent !== "neutral" ? <View pickingMode="Ignore" style={{ position: "absolute", left: 8, top: 12, bottom: 12, width: 3, backgroundColor: tokens[intent] }} /> : null}
       {item.title ? <Text className={styles.title}>{item.title}</Text> : null}
       <Text className={styles.message}>{item.message}</Text>
     </View>

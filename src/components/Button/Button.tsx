@@ -8,6 +8,8 @@ import {
 } from "onejs-react"
 import { cx } from "../../utils/cx"
 import { useActivation } from "../../utils/useActivation"
+import { useArt } from "../../kit/art"
+import { KitButton, type KitButtonProps } from "../../kit/parts/KitButton"
 import styles from "./Button.module.uss"
 
 export type ButtonIntent = "primary" | "secondary" | "ghost" | "danger"
@@ -41,10 +43,20 @@ const sizeClass: Record<ButtonSize, string | undefined> = {
  * gamepad, and pointer focus. The default theme's button-state rules were lowered
  * to single-class specificity so these token-driven rules win.
  *
+ * A theme with its own button art draws it as the kit's `KitButton`; `ghost`,
+ * which is words alone, stays as it is.
+ *
  * Activation: pointer `onClick`, plus `NavigationSubmit` (Enter and gamepad South)
  * and Space/Enter keydown all invoke `onClick`.
  */
-export function Button({
+export function Button(props: ButtonProps) {
+  const { intent = "primary", text, children, ref, ...rest } = props
+  const art = useArt()
+  if (intent === "ghost" || !art.has("button")) return <FlatButton {...props} />
+  return <KitButton {...rest} ref={ref as KitButtonProps["ref"]} intent={intent}>{children ?? text}</KitButton>
+}
+
+function FlatButton({
   intent = "primary",
   size = "md",
   className,

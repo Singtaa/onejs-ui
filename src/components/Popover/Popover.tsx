@@ -4,6 +4,7 @@ import { cx } from "../../utils/cx"
 import { Overlay, type OverlayPlacement } from "../../foundation/overlay"
 import { useTriggerActivation } from "../../foundation/overlay/useTriggerActivation"
 import { useOpenState } from "../../foundation/state"
+import { useSurface } from "../../kit/art"
 import styles from "./Popover.module.uss"
 
 export interface PopoverProps {
@@ -39,6 +40,7 @@ export function Popover({
   const anchorRef = useRef<any>(null)
   const { open: isOpen, setOpen } = useOpenState({ open, defaultOpen, onOpenChange })
 
+  const surface = useSurface("panel")
   const triggerProps = useTriggerActivation(() => setOpen(!isOpen))
 
   return (
@@ -52,7 +54,10 @@ export function Popover({
         placement={placement}
         onOpenChange={setOpen}
       >
-        <View className={cx(styles.panel, className)}>{children}</View>
+        <View className={cx(styles.panel, className)} style={surface.style}>
+          {surface.art}
+          {children}
+        </View>
       </Overlay>
     </>
   )

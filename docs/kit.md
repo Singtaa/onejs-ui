@@ -143,6 +143,10 @@ setArtLoader({ picture: (name) => loadTexture(file(name)), font: (name) => loadF
 
 `node scripts/cart-kit.mjs <cart folder>` puts the kit into a cart as one file, since a cart cannot install a package. Mount with `{ theme: false }`, so the cart's own theme is the only one.
 
+## The older components
+
+`Button`, `Checkbox`, `Switch`, `Slider`, `Input`, `Select` and `RadioGroup` hand over to the kit's part when the theme draws it. `Card`, `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Toast` and `Tooltip` keep their own behaviour and take the theme's frame (`useSurface`). `Badge`, a ghost button, an upright slider and an input with a label inside it stay flat, in the theme's colours.
+
 ## What stays
 
 `pixel`, `kawaii` and `sketch`, their exports, and every token and component from before the kit, with the same meaning.

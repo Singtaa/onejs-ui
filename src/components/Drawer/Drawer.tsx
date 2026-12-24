@@ -5,6 +5,7 @@ import { Scrim, useDismiss } from "../../foundation/overlay"
 import { FocusScope } from "../../foundation/focus"
 import { usePresence, motion } from "../../foundation/motion"
 import { useOpenState } from "../../foundation/state"
+import { useSurface } from "../../kit/art"
 import styles from "./Drawer.module.uss"
 
 export type DrawerSide = "left" | "right" | "top" | "bottom"
@@ -69,6 +70,7 @@ export function Drawer({
 }: DrawerProps) {
   const panelRef = useRef<any>(null)
   const { open, close } = useOpenState({ open: openProp, defaultOpen, onOpenChange, onClose })
+  const surface = useSurface("panel")
   const { mounted, status } = usePresence(open, EXIT_MS)
 
   // Escape via the global key path; outside-press is handled by the scrim's own
@@ -91,7 +93,9 @@ export function Drawer({
       <View
         ref={panelRef}
         className={cx(styles.panel, PANEL_SIDE[side], open_ ? PANEL_OPEN[side] : PANEL_CLOSED[side], className)}
+        style={surface.style}
       >
+        {surface.art}
         <FocusScope>
           {title ? <Text className={styles.title}>{title}</Text> : null}
           {children}

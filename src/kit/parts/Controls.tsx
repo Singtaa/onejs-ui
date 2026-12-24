@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from "react"
-import { TextField, View, type NavigationEventData, type PointerEventData, type ViewStyle } from "onejs-react"
+import { TextField, View, type NavigationEventData, type PointerEventData, type TextFieldProps, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
+import type { ElementRef } from "../../utils/elementRef"
 import { Art, FocusRing, HOST_CLASS, padOf, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { Icon } from "../icons"
@@ -45,22 +46,24 @@ export function Toggle({ value, onChange, label, disabled, style }: CheckProps) 
 }
 
 export interface PickProps<T extends string> {
-    value: T
+    /** None is chosen while it is undefined. */
+    value: T | undefined
     options: readonly { value: T; label: string; disabled?: boolean }[]
     onChange: (value: T) => void
     row?: boolean
+    disabled?: boolean
     style?: ViewStyle
 }
 
 /** One of a few, all in sight. */
-export function Pick<T extends string>({ value, options, onChange, row = false, style }: PickProps<T>) {
+export function Pick<T extends string>({ value, options, onChange, row = false, disabled, style }: PickProps<T>) {
     const art = useArt()
     const side = art.metrics.check
     return (
         <View style={{ flexDirection: row ? "row" : "column", ...style }}>
             {options.map((option, i) => (
-                <Labelled key={option.value} label={option.label} disabled={option.disabled} onClick={() => onChange(option.value)} style={i === 0 ? undefined : row ? { marginLeft: 24 } : { marginTop: 10 }}>
-                    <Press art={option.value === value ? "radioOn" : "radio"} disabled={option.disabled} round={side / 2} onClick={() => onChange(option.value)} style={{ width: side, height: side }}>
+                <Labelled key={option.value} label={option.label} disabled={disabled || option.disabled} onClick={() => onChange(option.value)} style={i === 0 ? undefined : row ? { marginLeft: 24 } : { marginTop: 10 }}>
+                    <Press art={option.value === value ? "radioOn" : "radio"} disabled={disabled || option.disabled} round={side / 2} onClick={() => onChange(option.value)} style={{ width: side, height: side }}>
                         {option.value === value && !art.has("radioOn") ? <View pickingMode="Ignore" style={{ width: side * 0.36, height: side * 0.36 }}><Art name="knob" round={side * 0.18} /></View> : null}
                     </Press>
                 </Labelled>
@@ -127,34 +130,34 @@ export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled 
     )
 }
 
-export interface FieldProps {
+/** Everything a native text field takes goes through to it. */
+export interface FieldProps extends Omit<TextFieldProps, "value" | "onChange" | "isPasswordField"> {
+    ref?: ElementRef<"TextField">
     value: string
     onChange?: (value: string) => void
-    placeholder?: string
-    maxLength?: number
     password?: boolean
-    disabled?: boolean
-    width?: number
+    /** `"auto"` leaves it to the layout. Default 280. */
+    width?: number | "auto"
     style?: ViewStyle
 }
 
-/** A line of text to type. */
-export function Field({ value, onChange, placeholder, maxLength, password, disabled, width = 280, style }: FieldProps) {
+/** A line of text to type, or several with `multiline`. */
+export function Field({ value, onChange, password, disabled, width = 280, style, className, onFocusIn, onFocusOut, ...rest }: FieldProps) {
     const art = useArt()
     const [focused, setFocused] = useState(false)
+    const room = rest.multiline ? { minHeight: art.metrics.buttonMd * 2, paddingTop: 10, paddingBottom: 10 } : { height: art.metrics.buttonMd }
     return (
-        <View className={HOST_CLASS} style={{ width, height: art.metrics.buttonMd, justifyContent: "center", flexShrink: 0, ...padOf(art.piece("field"), 0), ...style }}>
+        <View className={HOST_CLASS} style={{ ...(width === "auto" ? null : { width }), justifyContent: "center", flexShrink: 0, ...padOf(art.piece("field"), 0), ...room, ...style }}>
             <Art name="field" on={focused} disabled={disabled} />
             <TextField
+                {...rest}
                 value={value}
-                placeholder={placeholder}
-                maxLength={maxLength}
                 isPasswordField={password}
                 disabled={disabled}
                 onChange={(e) => onChange?.(e.value)}
-                onFocusIn={() => setFocused(true)}
-                onFocusOut={() => setFocused(false)}
-                className={cx(styles.field, value === "" ? styles.empty : undefined)}
+                onFocusIn={(e) => { setFocused(true); onFocusIn?.(e) }}
+                onFocusOut={(e) => { setFocused(false); onFocusOut?.(e) }}
+                className={cx(styles.field, value === "" ? styles.empty : undefined, className)}
                 style={art.text("body")}
             />
         </View>

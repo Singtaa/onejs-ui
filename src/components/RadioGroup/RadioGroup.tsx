@@ -2,6 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from "react"
 import { registerElement, createComponent } from "onejs-react"
 import { cx } from "../../utils/cx"
 import { findRadioButtons } from "../../utils/radios"
+import { useArt } from "../../kit/art"
+import { Pick } from "../../kit/parts/Controls"
 import { useControllableState } from "../../foundation/state"
 import { optionIndex, optionLabels, optionValueAt, type RadioOption } from "./radioOptions"
 import styles from "./RadioGroup.module.uss"
@@ -65,7 +67,23 @@ export type RadioGroupProps = RadioGroupOptionsProps | RadioGroupChoicesProps
  * exit without a stuck class: no core change (Singtaa/OneJS#109) required.
  */
 export function RadioGroup(props: RadioGroupProps) {
+  const art = useArt()
+  if (art.has("radio")) return props.options ? <ArtOptions {...props} /> : <ArtChoices {...(props as RadioGroupChoicesProps)} />
   return props.options ? <OptionsRadioGroup {...props} /> : <ChoicesRadioGroup {...(props as RadioGroupChoicesProps)} />
+}
+
+function ArtOptions({ options, value, defaultValue, onChange, disabled }: RadioGroupOptionsProps) {
+  const [selected, setSelected] = useControllableState<string | undefined>({
+    value,
+    defaultValue,
+    onChange: onChange && ((next) => next !== undefined && onChange(next)),
+  })
+  return <Pick value={selected} options={options} onChange={setSelected} disabled={disabled} />
+}
+
+function ArtChoices({ choices = [], value, onChange, disabled }: RadioGroupChoicesProps) {
+  const [index, setIndex] = useControllableState({ value, defaultValue: -1, onChange })
+  return <Pick value={String(index)} options={choices.map((label, i) => ({ value: String(i), label }))} onChange={(next) => setIndex(Number(next))} disabled={disabled} />
 }
 
 function OptionsRadioGroup({ options, value, defaultValue, onChange, className, ...rest }: RadioGroupOptionsProps) {

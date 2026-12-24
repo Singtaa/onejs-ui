@@ -5,6 +5,7 @@ import { Scrim, useDismiss } from "../../foundation/overlay"
 import { FocusScope } from "../../foundation/focus"
 import { usePresence, motion } from "../../foundation/motion"
 import { useOpenState } from "../../foundation/state"
+import { useSurface } from "../../kit/art"
 import styles from "./Dialog.module.uss"
 
 export interface DialogProps {
@@ -49,6 +50,7 @@ export function Dialog({
 }: DialogProps) {
   const panelRef = useRef<any>(null)
   const { open, close } = useOpenState({ open: openProp, defaultOpen, onOpenChange, onClose })
+  const surface = useSurface("panel")
   const { mounted, status } = usePresence(open, EXIT_MS)
 
   // Escape via the global key path; backdrop dismissal is the scrim's own click.
@@ -77,7 +79,9 @@ export function Dialog({
             open_ ? motion.scaleFadeOpen : motion.scaleFadeClosed,
             className
           )}
+          style={surface.style}
         >
+          {surface.art}
           <FocusScope>
             {title ? <Text className={styles.title}>{title}</Text> : null}
             {children}
