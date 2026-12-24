@@ -1,3 +1,5 @@
+// An import would stay in the build and look for a file that has no code, so this is a reference.
+// eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./uss-modules.d.ts" />
 // Theme
 export {
