@@ -77,7 +77,9 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
     const words = useWords()
     const [refused, setRefused] = useState<string | null>(null)
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-    useEffect(() => () => clearTimeout(timer.current), [])
+    useEffect(() => () => {
+        if (timer.current !== undefined) clearTimeout(timer.current)
+    }, [])
     const price = item.price ?? 0
     const row = useRef<any>(null)
     const button = useRef<any>(null)
@@ -85,7 +87,7 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
     const [pointed, setPointed] = useState(false)
     const purchase = () => {
         const reason = onBuy() ?? (price > have ? words.short(price - have) : null)
-        clearTimeout(timer.current)
+        if (timer.current !== undefined) clearTimeout(timer.current)
         setRefused(reason)
         if (reason !== null) timer.current = setTimeout(() => setRefused(null), 2200)
     }
