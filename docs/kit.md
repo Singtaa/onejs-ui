@@ -97,7 +97,7 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 | `crisp` | no smoothing, for pixel art. |
 | `pieces` | the table of parts, below |
 | `fonts` | `body`, `title`, `number`, and any role of `text`, such as `button` (which `tab` follows) |
-| `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab` |
+| `text` | a style for each role: `title` `head` `name` `body` `label` `small` `count` `number` `button` `tab`. `title` has the colour of title bars: on a panel take `head`, or give it a `tone` |
 | `metrics` | sizes in units, below. `fontStep` rounds the sizes of words a part sets, for a pixel font |
 | `titleMark` | goes before a title's words, such as `//` |
 | `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
