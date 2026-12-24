@@ -16,3 +16,10 @@ export function moveElement(element: any, to: { x?: number; y?: number; scale?: 
     if (to.rotate !== undefined) style.rotate = new U.StyleRotate(new U.Rotate(U.Angle.Degrees(to.rotate)))
     if (to.opacity !== undefined) style.opacity = to.opacity
 }
+
+/** The size of a background picture that repeats. The `style` prop has no word for it. */
+export function repeatEvery(element: any, width: number, height: number): void {
+    if (!element?.style) return
+    const U = CS.UnityEngine.UIElements
+    element.style.backgroundSize = new U.StyleBackgroundSize(new U.BackgroundSize(new U.Length(width), new U.Length(height)))
+}

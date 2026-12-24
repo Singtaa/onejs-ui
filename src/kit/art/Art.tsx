@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from "react"
 import { View, type Texture, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
 import { useArt } from "./context"
-import { sides, type ArtPiece, type PieceName } from "./types"
+import { repeatEvery } from "./move"
+import { sides, type ArtPiece, type PieceName, type Trim } from "./types"
 import styles from "./Art.module.uss"
 
 /** Class for an element whose `Art` answers hover, press and the focus ring. */
@@ -62,6 +64,7 @@ export function Art({ name, on = false, disabled = false, tint, round, style }: 
             <Layer picture={rest} style={greyed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
             {over ? <Layer picture={over} style={base} className={styles.over} /> : null}
             {down ? <Layer picture={down} style={base} className={styles.down} /> : null}
+            {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={art.picture(trim.image)} opacity={greyed ? 0.45 : 1} />)}
         </>
     )
 }
@@ -83,6 +86,22 @@ function artStyle(piece: ArtPiece, density: number, tint: string | undefined, ex
     }
     if (tint !== undefined) style.unityBackgroundImageTintColor = tint
     return extra === undefined ? style : { ...style, ...extra }
+}
+
+function Strip({ trim, picture, opacity }: { trim: Trim; picture: Texture | undefined; opacity: number }) {
+    const { width, height, side, in: inside = 0, ends = 0 } = trim
+    const ref = useRef<any>(null)
+    useLayoutEffect(() => repeatEvery(ref.current, width, height), [width, height])
+    const [start, end] = typeof ends === "number" ? [ends, ends] : ends
+    const across = side === "top" || side === "bottom"
+    return (
+        <View
+            ref={ref}
+            pickingMode="Ignore"
+            className={across ? styles.trimAcross : styles.trimDown}
+            style={{ ...(across ? { left: start, right: end, height } : { top: start, bottom: end, width }), [side]: inside, opacity, backgroundImage: picture }}
+        />
+    )
 }
 
 /** The padding a piece asks for, as a style. */

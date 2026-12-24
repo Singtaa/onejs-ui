@@ -25,6 +25,16 @@
     visibility: hidden;
 }
 
+.trimAcross {
+    position: absolute;
+    background-repeat: round no-repeat;
+}
+
+.trimDown {
+    position: absolute;
+    background-repeat: no-repeat round;
+}
+
 /* The one keyboard and gamepad ring, on every part that can be pressed. */
 .ring {
     position: absolute;

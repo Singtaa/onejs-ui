@@ -31,6 +31,20 @@ export interface ArtPiece {
     on?: string
     onOver?: string
     off?: string
+    /** Strips that repeat along its sides, over the picture in every state: stitches, lace, holes. */
+    trim?: readonly Trim[]
+}
+
+/** A small picture repeated along one side of a piece, a whole number of times. Its size is a guide: it gives a little so that it fits. */
+export interface Trim {
+    image: string
+    width: number
+    height: number
+    side: "top" | "right" | "bottom" | "left"
+    /** How far its outer edge lies inside the piece's box. Less than zero hangs out of it. Default 0. */
+    in?: number
+    /** How much of the side stays free at its start and end, for corners. Default 0. */
+    ends?: number | readonly [start: number, end: number]
 }
 
 export type TextRole = "title" | "head" | "body" | "label" | "small" | "count" | "number" | "button" | "tab" | "name"
@@ -166,6 +180,7 @@ export function pictureNames(art: ThemeArt): string[] {
         for (const name of [piece.image, piece.over, piece.down, piece.on, piece.onOver, piece.off]) {
             if (name) names.add(name)
         }
+        for (const trim of piece.trim ?? []) names.add(trim.image)
     }
     for (const list of Object.values(art.ornaments ?? {})) for (const ornament of list) names.add(ornament.image)
     for (const name of Object.values(art.items ?? {})) names.add(name)
