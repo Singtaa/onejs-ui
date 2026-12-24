@@ -7,11 +7,6 @@
 }
 
 .slider .unity-base-slider__tracker {
-    height: 8px;
-    /* The theme positions the tracker's TOP at 50% of the drag container, so
-       an 8px-high tracker needs half its height back or it hangs 4px low (and
-       the thumb then reads as floating above the rail). */
-    margin-top: -4px;
     border-radius: var(--ojs-slider-radius, 3px);
     border-top-width: 0;
     border-bottom-width: 0;
@@ -35,15 +30,40 @@
     border-bottom-width: 0;
     border-left-width: 0;
     border-right-width: 0;
-    /* Half the 16px thumb, so its centre rides the drag container's midline
-       exactly (-7 was tuned against the previously mis-centred tracker). */
-    margin-top: -8px;
     background-color: var(--ojs-primary);
     /* Skin slot: thumb sprite. */
     background-image: var(--ojs-slider-thumb-image, none);
     transition-property: background-color, scale;
     transition-duration: var(--ojs-motion-fast);
     transition-timing-function: var(--ojs-ease);
+}
+
+/* Both parts sit on the drag container's midline: their edge at 50%, then half
+   their own size back. All of it is set here, since Unity's theme changes how it
+   centers the tracker: in 6.5 it also shifts it by -50% with translate, which
+   would come on top of the margin and lift the rail off the thumb's center. */
+.slider.unity-base-slider--horizontal .unity-base-slider__tracker {
+    height: 8px;
+    top: 50%;
+    margin-top: -4px;
+    translate: 0 0;
+}
+
+.slider.unity-base-slider--horizontal .unity-base-slider__dragger {
+    top: 50%;
+    margin-top: -8px;
+}
+
+.slider.unity-base-slider--vertical .unity-base-slider__tracker {
+    width: 8px;
+    left: 50%;
+    margin-left: -4px;
+    translate: 0 0;
+}
+
+.slider.unity-base-slider--vertical .unity-base-slider__dragger {
+    left: 50%;
+    margin-left: -8px;
 }
 
 .slider .unity-base-slider__dragger-border {
