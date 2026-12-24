@@ -65,6 +65,10 @@ export function usePointed<T>(): T | null {
     return useSyncExternalStore(pointed.listen, pointed.item) as T | null
 }
 
+/** The side of its anchor a tip stands on. */
+const TipSide = createContext<"left" | "right">("right")
+export const useTipSide = () => useContext(TipSide)
+
 interface Layers { popup: any; drag: any }
 type TipState = { anchor: any; tip: ReactNode; window?: any } | null
 
@@ -158,17 +162,18 @@ function PlacedTip({ anchor, window, children }: { anchor: any; window?: any; ch
     const screen = useScreen()
     const { motion } = useArt()
     const box = useRef<any>(null)
-    const [at, setAt] = useState<{ x: number; y: number } | null>(null)
+    const [at, setAt] = useState<{ x: number; y: number; side: "left" | "right" } | null>(null)
     const place = () => {
         const size = box.current?.layout
         const bound = anchor?.worldBound
         if (!size || !bound || !(size.width > 0)) return
-        const next = placeTip(screen.toUnits(bound), size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null)
-        setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : next)
+        const from = screen.toUnits(bound)
+        const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null)
+        setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : { ...next, side: next.x + size.width <= from.x ? "left" : "right" })
     }
     return (
         <View ref={box} pickingMode="Ignore" onGeometryChanged={place} style={{ position: "absolute", left: at?.x ?? 0, top: at?.y ?? 0, visibility: at === null ? "hidden" : "visible" }}>
-            {at === null ? children : <Appear from={motion.tooltip} pickingMode="Ignore">{children}</Appear>}
+            <TipSide.Provider value={at?.side ?? "right"}>{at === null ? children : <Appear from={motion.tooltip} pickingMode="Ignore">{children}</Appear>}</TipSide.Provider>
         </View>
     )
 }

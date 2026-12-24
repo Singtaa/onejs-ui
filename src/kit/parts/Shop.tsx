@@ -62,6 +62,7 @@ function ShopCard({ item, have, narrow, closed, onBuy, style }: { item: ItemLook
         setRefused(why)
         if (why !== null) timer.current = setTimeout(() => setRefused(null), 2200)
     }
+    const said = closed ?? refused
     const main = item.stats?.find((stat) => stat.value !== 0)
     const about = item.use ?? [item.slot, item.kind].filter(Boolean).join(" · ")
     const better = main?.change && main.change > 0 ? <Icon name="up" size={narrow ? 15 : 18} tone="gain" weight={3} style={{ marginRight: 2 }} /> : null
@@ -79,7 +80,15 @@ function ShopCard({ item, have, narrow, closed, onBuy, style }: { item: ItemLook
                         <Say as="small" tone="muted">{main.label}</Say>
                     </View>
                 ) : about ? <Say as="small" tone="muted">{about}</Say> : null}
-                {closed !== undefined ? <Say as="small" tone="muted">{closed}</Say> : refused !== null ? <Say as="small" tone="loss" style={{ marginTop: 2 }}>{refused}</Say> : <Price amount={price} have={have} style={{ marginTop: 2 }} />}
+                <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "center", marginTop: 2 }}>
+                    {/* The price keeps its height when words stand in for it, or the row would jump. */}
+                    {said === null ? <Price amount={price} have={have} /> : (
+                        <>
+                            <View pickingMode="Ignore" style={{ width: 0, overflow: "hidden", visibility: "hidden" }}><Price amount={price} style={{ width: 200 }} /></View>
+                            <Say as="small" tone={closed === undefined ? "loss" : "muted"} style={{ flexShrink: 1, whiteSpace: "normal" }}>{said}</Say>
+                        </>
+                    )}
+                </View>
             </View>
             {main && !narrow ? (
                 <View pickingMode="Ignore" style={{ flexShrink: 0, alignItems: "flex-end", marginLeft: 6, marginRight: 4 }}>

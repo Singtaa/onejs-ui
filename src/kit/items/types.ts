@@ -25,6 +25,8 @@ export interface ItemLook {
     /** What it takes to use it, and whether the player has that. */
     needs?: readonly { text: string; met: boolean }[]
     price?: number
+    /** What the price is, on the card, when it is not what the thing costs: "Sells for". */
+    priceLabel?: string
     /** What the player has in its place now: each gets its own card beside this one. An empty list says nothing is worn there. Leave it out for what is not worn. */
     worn?: readonly ItemLook[]
 }

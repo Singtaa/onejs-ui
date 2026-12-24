@@ -24,6 +24,8 @@ export interface BarProps {
     style?: ViewStyle
 }
 
+const whole = (value: number) => Math.round(value).toLocaleString("en-US")
+
 /** How full something is: health, a craft in progress, a road to the next level. */
 export function Bar({ value, max, kind = "health", color, label = false, height, trail = true, style }: BarProps) {
     const art = useArt()
@@ -34,7 +36,7 @@ export function Bar({ value, max, kind = "health", color, label = false, height,
     const tall = height ?? art.metrics.bar
     const [top, right, bottom, left] = sides(art.piece("barFrame")?.pad ?? 0)
     const ground = art.has("barGround")
-    const words = label === true ? `${Math.round(value)} / ${Math.round(max)}` : label
+    const words = label === true ? `${whole(value)} / ${whole(max)}` : label
     // Each picture is as long as the whole bar and slides, so its end is never squeezed.
     const slide = { translate: [`${(part - 1) * 100}%`, 0] as [string, number] }
     return (

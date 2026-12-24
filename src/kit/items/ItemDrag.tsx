@@ -12,6 +12,8 @@ export interface ItemDragContext {
     end: (x: number, y: number) => void
     cancel: () => void
     from: string | null
+    /** The slot the held item is over. */
+    over: string | null
     /** Whether a place takes the item that is held. Undefined when nothing is held or it does not matter. */
     takes: (place: string) => boolean | undefined
 }
@@ -37,6 +39,9 @@ export function ItemDrag({ onMove, onDropOutside, fits, children }: ItemDragProp
     const ghost = useRef<any>(null)
     const at = useRef({ x: 0, y: 0 })
     const [held, setHeld] = useState<{ place: string; item: ItemLook } | null>(null)
+    const [over, setOver] = useState<string | null>(null)
+    // Slots stand still while something is held, so they are measured once.
+    const boxes = useRef<[string, Box][]>([])
     const live = useRef({ onMove, onDropOutside, fits, held })
     useEffect(() => { live.current = { onMove, onDropOutside, fits, held } })
 
@@ -49,25 +54,30 @@ export function ItemDrag({ onMove, onDropOutside, fits, children }: ItemDragProp
 
     const drag = useMemo<ItemDragContext>(() => ({
         from: held?.place ?? null,
+        over,
         takes: (place) => held === null || place === held.place ? undefined : live.current.fits?.(held.place, place),
         register: (place, ref) => {
             slots.current.set(place, ref)
             return () => { if (slots.current.get(place) === ref) slots.current.delete(place) }
         },
-        start: (place, item, x, y) => { put(x, y); setHeld({ place, item }) },
-        move: put,
-        cancel: () => setHeld(null),
+        start: (place, item, x, y) => {
+            boxes.current = []
+            for (const [name, ref] of slots.current) if (ref.current?.worldBound) boxes.current.push([name, ref.current.worldBound])
+            put(x, y)
+            setHeld({ place, item })
+        },
+        move: (x, y) => { put(x, y); setOver(hitTest(boxes.current, x, y)) },
+        cancel: () => { setHeld(null); setOver(null) },
         end: (x, y) => {
             const now = live.current
             setHeld(null)
+            setOver(null)
             if (now.held === null) return
-            const boxes: [string, Box][] = []
-            for (const [place, ref] of slots.current) if (ref.current?.worldBound) boxes.push([place, ref.current.worldBound])
-            const to = hitTest(boxes, x, y)
+            const to = hitTest(boxes.current, x, y)
             if (to === null) now.onDropOutside?.(now.held.place)
             else if (to !== now.held.place) now.onMove(now.held.place, to)
         },
-    }), [held, put])
+    }), [held, over, put])
 
     return (
         <DragContext.Provider value={drag}>

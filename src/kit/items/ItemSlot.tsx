@@ -21,8 +21,8 @@ export interface ItemSlotProps {
     locked?: boolean
     /** Marks an item the player has not looked at yet. */
     fresh?: boolean
-    /** What belongs here, shown faintly while it is empty. */
-    empty?: IconName
+    /** What belongs here, shown faintly while it is empty: a sign, or an item's picture. */
+    empty?: IconName | ItemLook
     /** What belongs here, in words: shown when the player points at it while it is empty. */
     name?: string
     /** Show the item's card on hover and focus. Default true. */
@@ -91,9 +91,9 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
                 <ItemPicture item={item} size={side * 0.82} style={drag?.from === place && place !== undefined ? { opacity: 0.3 } : disabled ? { opacity: 0.4 } : undefined} />
             ) : locked ? (
                 <Icon name="lock" size={side * 0.4} tone="onSlot" style={{ opacity: 0.75 }} />
-            ) : empty ? (
+            ) : !empty || (place !== undefined && drag?.over === place) ? null : typeof empty === "string" ? (
                 <Icon name={empty} size={side * 0.5} tone="onSlot" style={{ opacity: 0.45 }} />
-            ) : null}
+            ) : <ItemPicture item={empty} size={side * 0.82} style={{ opacity: 0.18 }} />}
             {has && item.count !== undefined && item.count > 1 ? <Count of={item.count} side={side} /> : null}
             {fresh && has ? <View pickingMode="Ignore" style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16 }}><Art name="badge" round={8} /></View> : null}
             {selected || takes ? <Art name="slotSelected" /> : null}

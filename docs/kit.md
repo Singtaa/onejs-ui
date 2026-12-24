@@ -28,7 +28,7 @@ import { royalTheme } from "./royalTheme"
 | Group | Parts |
 |---|---|
 | Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
-| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the rest), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
+| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty; `empty` is a sign or an item's faint picture), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the rest), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
 | Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura`, `Stat` (a player's number: `next` shows 3 > 13, `text` and `from` say what it does and what gives it) |
 | Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |
@@ -40,8 +40,8 @@ import { royalTheme } from "./royalTheme"
 
 An item is an `ItemLook`: `name`, `picture` (a name in the theme's `items`, or a texture), `rarity`, `count`, `slot` (where it is worn), `kind`, `use` (what it is for), `stats` (the main number first), `text`, `needs`, `price`, and `worn`, what the player has in its place now. Your own item type can carry more.
 
-- Every card has one order: name, place and kind, numbers, use, needs, a line of its own, what changes if it is worn, price.
-- With `worn` a second card stands beside it for each thing worn. An empty list says nothing is worn there. Leave it out for food and materials.
+- Every card has one order: name, place and kind, numbers, use, needs, a line of its own, what changes if it is worn, price, what a press does. Say what the price is with `priceLabel` when it is not the cost: "Sells for".
+- With `worn` a second card stands beyond it for each thing worn: the item's own is next to the pointer. An empty list says nothing is worn there. Leave it out for food and materials.
 - A card stands outside the window its slot is in, on the nearer side with room.
 - A row in `Shop` shows place and kind, or `use`, and the main number, with an arrow when it is better than what is worn. In a narrow shop the number stands under the name instead. When `onBuy` gives back a reason, or the money is short, the row says so where the player pressed.
 

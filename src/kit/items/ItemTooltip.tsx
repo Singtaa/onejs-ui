@@ -4,7 +4,7 @@ import { Art, Ornaments, padOf, useArt } from "../art"
 import { Say, type SayTone } from "../parts/Say"
 import { Price } from "../parts/Currency"
 import { Divider } from "../parts/Divider"
-import { useWords } from "../screen"
+import { useTipSide, useWords } from "../screen"
 import type { ItemLook, Rarity } from "./types"
 
 const RARITY_TONE: Record<Rarity, SayTone> = {
@@ -38,7 +38,7 @@ export interface ItemTooltipProps {
 
 /**
  * What an item is, as a card. Always in one order: name in its rarity's colour, where it is worn and what it is,
- * its numbers with the main one larger, what it needs, a line of its own, what changes if the player wears it, its price.
+ * its numbers with the main one larger, what it needs, a line of its own, what changes if the player wears it, its price, what a press does.
  */
 export function ItemTooltip({ item, hint, heading, width }: ItemTooltipProps) {
     const words = useWords()
@@ -71,24 +71,27 @@ export function ItemTooltip({ item, hint, heading, width }: ItemTooltipProps) {
             {item.price !== undefined || does ? (
                 <>
                     <Divider style={{ marginTop: 10, marginBottom: 8 }} />
-                    <Line top={0} left={<Say as="label" tone="onTooltip" style={{ flexShrink: 1, marginRight: 10, whiteSpace: "normal" }}>{does ?? ""}</Say>} right={item.price === undefined ? null : <Price amount={item.price} tone="onTooltip" />} />
+                    {item.price === undefined ? null : <Line top={0} left={<Say as="label" tone="onTooltip" style={{ flexShrink: 1, marginRight: 10, whiteSpace: "normal" }}>{item.priceLabel ?? ""}</Say>} right={<Price amount={item.price} tone="onTooltip" />} />}
+                    {does ? <Say as="small" tone="onTooltipMuted" style={{ marginTop: item.price === undefined ? 0 : 6, whiteSpace: "normal" }}>{does}</Say> : null}
                 </>
             ) : null}
         </Card>
     )
 }
 
-/** An item's card, and beside it a card for each thing worn in its place now (`item.worn`). What a slot shows. */
+/** An item's card, and beyond it a card for each thing worn in its place now (`item.worn`). What a slot shows. */
 export function ItemCards({ item, hint }: { item: ItemLook; hint?: string }) {
     const words = useWords()
+    // The item's own card is the one next to the pointer.
+    const left = useTipSide() === "left"
+    const beside = left ? { marginRight: 8 } : { marginLeft: 8 }
     if (item.worn === undefined) return <ItemTooltip item={item} hint={hint} />
-    const beside = { marginLeft: 8 }
     return (
-        <View pickingMode="Ignore" style={{ flexDirection: "row", alignItems: "flex-start" }}>
+        <View pickingMode="Ignore" style={{ flexDirection: left ? "row-reverse" : "row", alignItems: "flex-start" }}>
             <ItemTooltip item={item} hint={hint} />
             {item.worn.length === 0
                 ? <View pickingMode="Ignore" style={beside}><Card width={CARD_WIDTH * 0.72}><Say as="small" tone="onTooltipMuted">{words.worn}</Say><Say as="label" tone="onTooltip" style={{ whiteSpace: "normal" }}>{words.nothingWorn}</Say></Card></View>
-                : item.worn.map((one, i) => <View key={i} pickingMode="Ignore" style={beside}><ItemTooltip item={{ ...one, stats: one.stats?.map(({ label, value }) => ({ label, value })), price: undefined }} heading={words.worn} /></View>)}
+                : item.worn.map((one, i) => <View key={i} pickingMode="Ignore" style={beside}><ItemTooltip item={{ ...one, stats: one.stats?.map(({ label, value }) => ({ label, value })), price: undefined, priceLabel: undefined }} heading={words.worn} /></View>)}
         </View>
     )
 }
