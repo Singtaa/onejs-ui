@@ -19,7 +19,7 @@ import { royalTheme } from "./royalTheme"
 
 ## The root
 
-`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. It shows no focus ring until the player uses keys or a gamepad. `words` changes the few words the kit says by itself, such as "Worn now", for another language or a game where parts are fitted.
+`GameScreen` is the root of a game's screen. Tips, dragged items, popups and notices show over what is in it. `fit` scales a layout made at 1920 by 1080 to any window: turn it on in an OJPlay cart, and in Unity leave the scaling to the panel. Say how many units `wide` your layout is when it needs more than 1440, and a window with less room gets it smaller. It shows no focus ring until the player uses keys or a gamepad. `words` changes the few words the kit says by itself, such as "Worn now", for another language or a game where parts are fitted.
 
 `OnTop` puts something of your own over everything. `useScreen()` gives the screen's size in units. `usePointed()` gives the item the player points at in any slot, or null, so a character's numbers can show what it would change.
 
@@ -28,7 +28,7 @@ import { royalTheme } from "./royalTheme"
 | Group | Parts |
 |---|---|
 | Frames | `Window` (`title` `onClose` `draggable` `footer`), `Panel` (`kind`: raised, inset, plain), `Tabs` (`side`: top, side), `Banner`, `ScrollArea` |
-| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty; `empty` is a sign or an item's faint picture), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the places that take what is held and dims the rest), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
+| Items | `ItemSlot` (rarity, count, `locked` `fresh` `empty` `selected` `hint`, `name` for what belongs in it while it is empty; `empty` is a sign or an item's faint picture), `ItemGrid`, `ItemDrag` around the slots that swap (`fits` lights the slots that take what is held and dims the places that do not), `ItemDrop` (a place of any shape that takes a dragged item: a card, a chest), `ItemTooltip`, `ItemCards` (the item beside what is worn), `ItemPicture`, `Currency`, `Price` |
 | Status | `Bar` (`kind`: health, mana, energy, xp, shield; `label`, `trail`), `Portrait`, `UnitFrame`, `Aura`, `Stat` (a player's number: `next` shows 3 > 13, `text` and `from` say what it does and what gives it) |
 | Actions | `ActionBar`, `ActionSlot` (`cooldown` `charges` `keyName` `active`), `CooldownShade`, `useCooling`, `KeyCap`, `KeyHint` |
 | Lists | `ListRow`, `Table` (sort, select), `TaskList` |

@@ -18,6 +18,8 @@ test("a phone held upright gets 720 units across", () => {
 
 test("a nearly square window keeps room across", () => {
     assert.equal(fitScreen(1000, 900).width, 1440)
+    assert.equal(fitScreen(1280, 960, 1750).width, 1750)
+    assert.equal(fitScreen(360, 800, 1750).width, 720)
 })
 
 test("a tip goes right, then left, then above", () => {

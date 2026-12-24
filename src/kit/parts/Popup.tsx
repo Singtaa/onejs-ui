@@ -77,7 +77,9 @@ export function useTyping(text: string, perSecond = 45): { shown: string; finish
     const [count, setCount] = useState(0)
     useEffect(() => {
         setCount(0)
-        const timer = setInterval(() => setCount((n) => { if (n >= text.length) clearInterval(timer); return n + 1 }), 1000 / perSecond)
+        // By the clock, so a slow game types as fast as a quick one.
+        const start = Date.now()
+        const timer = setInterval(() => setCount((n) => { if (n >= text.length) clearInterval(timer); return Math.max(n, Math.floor((Date.now() - start) / 1000 * perSecond)) }), 1000 / perSecond)
         return () => clearInterval(timer)
     }, [text, perSecond])
     return { shown: text.slice(0, count), finished: count >= text.length, finish: () => setCount(text.length) }

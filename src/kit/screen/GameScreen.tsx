@@ -84,6 +84,8 @@ export interface GameScreenProps {
      * own scale mode do it. Default false.
      */
     fit?: boolean
+    /** With `fit`: how many units across the layout needs in a wide window. One with less room gets it all smaller. Default 1440. */
+    wide?: number
     /** The kit's own few words, for a game where things are fitted and not worn, or in another language. */
     words?: Partial<KitWords>
     style?: ViewStyle
@@ -91,7 +93,7 @@ export interface GameScreenProps {
 }
 
 /** The root of a game's UI. Tips, dragged items and popups appear over what is in it. */
-export function GameScreen({ fit = false, words, style, children }: GameScreenProps) {
+export function GameScreen({ fit = false, wide, words, style, children }: GameScreenProps) {
     const art = useArt()
     const box = useRef<any>(null)
     const inner = useRef<any>(null)
@@ -112,7 +114,7 @@ export function GameScreen({ fit = false, words, style, children }: GameScreenPr
     const [quiet, setQuiet] = useState(true)
     const wake = quiet ? () => setQuiet(false) : undefined
 
-    const { width, height, scale } = fit ? fitScreen(size.width, size.height) : { ...size, scale: 1 }
+    const { width, height, scale } = fit ? fitScreen(size.width, size.height, wide) : { ...size, scale: 1 }
     const space = useMemo<ScreenSpace>(() => ({
         width, height, scale, tall: height > width,
         toUnits: (from) => {

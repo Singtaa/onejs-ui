@@ -1,11 +1,11 @@
 export interface Box { x: number; y: number; width: number; height: number }
 
-/** The size of the kit's own space for a window, and how much it is scaled to fill it. */
-export function fitScreen(width: number, height: number): { width: number; height: number; scale: number } {
+/** The size of the kit's own space for a window, and how much it is scaled to fill it. `wide` is what a wide window has across at least. */
+export function fitScreen(width: number, height: number, wide = 1440): { width: number; height: number; scale: number } {
     if (width <= 0 || height <= 0) return { width: 1920, height: 1080, scale: 1 }
-    // Wide windows keep 1080 units of height, until they are too narrow for 1440 across.
+    // Wide windows keep 1080 units of height, until they are too narrow for `wide` across.
     // Tall ones keep 720 across, so a phone gets parts a finger can hit.
-    const scale = width >= height ? Math.min(height / 1080, width / 1440) : width / 720
+    const scale = width >= height ? Math.min(height / 1080, width / wide) : width / 720
     return { width: width / scale, height: height / scale, scale }
 }
 
