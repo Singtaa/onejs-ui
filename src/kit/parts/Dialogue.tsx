@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { View, type Texture, type ViewStyle } from "onejs-react"
 import { focusElement, focusFirstIn } from "../../foundation/focus"
+import { useDismiss } from "../../foundation/overlay"
 import { useActivation } from "../../utils/useActivation"
 import { Panel } from "./Panel"
 import { Portrait } from "./UnitFrame"
@@ -21,12 +22,13 @@ export interface DialogueProps {
     style?: ViewStyle
 }
 
-/** Someone speaking, and what the player can say back. A press shows the rest of the line at once. */
+/** Someone speaking, and what the player can say back. A press shows the rest of the line at once, and Escape goes on where there is only one answer. */
 export function Dialogue({ speaker, picture, text, choices, onNext, next = "Next", width = 860, style }: DialogueProps) {
     const { shown, finished, finish } = useTyping(text)
     const box = useRef<any>(null)
     const answers = useRef<any>(null)
     const keys = useActivation(finish, finished)
+    useDismiss(box, choices?.length ? undefined : onNext, { outsidePress: false })
     // Holds the focus while the line is typed, then hands it to the first answer. A frame later, so the
     // key that finished the line does not answer it too.
     useEffect(() => {

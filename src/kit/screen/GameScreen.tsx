@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
-import { Portal, View, type ViewStyle } from "onejs-react"
+import { Portal, View, type PointerEventData, type ViewStyle } from "onejs-react"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
 import { thousands } from "../../utils/thousands"
@@ -37,10 +37,11 @@ export const useWords = () => useContext(WordsContext)
 /** The window a part is in, and where that wants its tips. */
 export const WindowContext = createContext<{ box: RefObject<any>; tips?: TipPlace } | null>(null)
 
+const MOUSE = 0
 interface ItemSigns { name: string; rarity?: string; count?: number; price?: number; stats?: readonly { label: string; value: string | number; change?: number }[] }
 const signs = ({ name, rarity, count, price, stats }: ItemSigns) => [name, rarity, count, price, ...(stats ?? []).flatMap((stat) => [stat.label, stat.value, stat.change])].join("|")
 
-/** The item under the pointer or the focus, wherever it is on the screen. */
+/** The item under the pointer or the focus, wherever it is on the screen, and which of the two the player uses. */
 function pointing() {
     let now: { anchor: any; item: ItemSigns } | null = null
     const heard = new Set<() => void>()
@@ -55,6 +56,16 @@ function pointing() {
         off: (anchor: any) => { if (now?.anchor === anchor) { now = null; say() } },
         listen: (tell: () => void) => { heard.add(tell); return () => { heard.delete(tell) } },
         item: () => now?.item ?? null,
+        /** The player's last move was made with keys or a gamepad. */
+        byKeys: false,
+        /** The part whose card is up because the focus is on it. */
+        focused: null as any,
+        /** Where a finger last touched. Unity puts its mouse there after a tap, which is not a mouse pointing. */
+        touch: null as { x: number; y: number } | null,
+        /** A mouse the player holds, and not the one a tap leaves behind. */
+        byMouse(e: PointerEventData): boolean {
+            return e.pointerId === MOUSE && !(this.touch !== null && Math.abs(e.x - this.touch.x) + Math.abs(e.y - this.touch.y) < 2)
+        },
     }
 }
 const PointedContext = createContext(pointing())
@@ -113,7 +124,9 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
     useLayoutEffect(measure, [measure])
     // The panel focuses the first control by itself. No ring until the player uses keys or a gamepad.
     const [quiet, setQuiet] = useState(true)
-    const wake = quiet ? () => setQuiet(false) : undefined
+    const [pointed] = useState(pointing)
+    const wake = () => { pointed.byKeys = true; if (quiet) setQuiet(false) }
+    const mouse = useRef({ x: 0, y: 0 })
 
     const { width, height, scale } = fit ? fitScreen(size.width, size.height, wide) : { ...size, scale: 1 }
     const space = useMemo<ScreenSpace>(() => ({
@@ -126,13 +139,23 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
         hideTip: (anchor) => setTip.current((now) => now?.anchor === anchor ? null : now),
     }), [width, height, scale])
     const layers = useMemo(() => ({ popup, drag }), [popup, drag])
-    const [pointed] = useState(pointing)
+    // A card the focus brought up gives way to the mouse.
+    const moved = (e: PointerEventData) => {
+        const { x, y } = mouse.current
+        mouse.current = { x: e.x, y: e.y }
+        if (!pointed.byKeys || x === e.x && y === e.y) return
+        pointed.byKeys = false
+        space.hideTip(pointed.focused)
+        pointed.off(pointed.focused)
+        pointed.focused = null
+    }
+    const touched = (e: PointerEventData) => { if (e.pointerId > MOUSE) pointed.touch = { x: e.x, y: e.y } }
     const said = useMemo(() => ({ ...WORDS, ...words }), [words])
     const font = art.font("body")
     const ready = size.width > 0 && size.height > 0
 
     return (
-        <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={wake} onNavigationSubmit={wake} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
+        <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={wake} onNavigationSubmit={wake} onPointerMove={moved} onPointerDown={touched} onPointerUp={touched} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
             <ScreenContext.Provider value={space}>
                 <LayerContext.Provider value={layers}>
                     <PointedContext.Provider value={pointed}>

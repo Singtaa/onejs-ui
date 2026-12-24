@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react"
-import { View, type ViewStyle } from "onejs-react"
+import { View, type PointerEventData, type ViewStyle } from "onejs-react"
+import { focusElement, focusFirstIn } from "../../foundation/focus"
+import { thousands } from "../../utils/thousands"
 import { Art, HOST_CLASS, useArt } from "../art"
 import { Icon } from "../icons"
 import { ItemSlot } from "../items/ItemSlot"
 import type { ItemLook } from "../items/types"
-import { useWords } from "../screen"
+import { usePointing, useWords } from "../screen"
 import { Price } from "./Currency"
+import { KitButton } from "./KitButton"
 import { Say } from "./Say"
 import { ScrollArea } from "./ScrollArea"
 
@@ -15,6 +18,8 @@ export interface ShopProps<T extends ItemLook> {
     have: number
     /** May give back why it cannot be bought ("Your bag is full"): the row says it for a moment. Too little money it says by itself. */
     onBuy: (item: T, index: number) => string | void
+    /** The word for a button that buys, such as "Buy". A press on a row then only chooses it, and the button comes up in it. Without this a press on a row buys at once. */
+    buy?: string
     columns?: number
     /** Words in place of the price: "Sold". The row cannot be pressed. */
     closed?: (item: T) => string | undefined
@@ -23,10 +28,11 @@ export interface ShopProps<T extends ItemLook> {
     style?: ViewStyle
 }
 
-/** What is for sale: a row each with picture, name, what it is, price and main number. A press buys. */
-export function Shop<T extends ItemLook>({ items, have, onBuy, columns = 2, closed, priceAt = "under", style }: ShopProps<T>) {
+/** What is for sale: a row each with picture, name, what it is, price and main number. */
+export function Shop<T extends ItemLook>({ items, have, onBuy, buy, columns = 2, closed, priceAt = "under", style }: ShopProps<T>) {
     const { metrics } = useArt()
     const [width, setWidth] = useState(0)
+    const [chosen, setChosen] = useState<number | null>(null)
     // With less room than this for the words, the main number moves under the name.
     const narrow = (width - (columns - 1) * metrics.slotGap) / columns < metrics.slot + 226
     const lines = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) => items.slice(row * columns, (row + 1) * columns))
@@ -38,9 +44,10 @@ export function Shop<T extends ItemLook>({ items, have, onBuy, columns = 2, clos
                         {Array.from({ length: columns }, (_, column) => {
                             const item = line[column]
                             const gap = column === 0 ? 0 : metrics.slotGap
+                            const at = row * columns + column
                             return item === undefined
                                 ? <View key={column} style={{ flexGrow: 1, flexBasis: 0, padding: CARD_PAD, marginLeft: gap }} />
-                                : <ShopCard key={column} item={item} have={have} narrow={narrow} priceAt={priceAt} closed={closed?.(item)} onBuy={() => onBuy(item, row * columns + column)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
+                                : <ShopCard key={column} item={item} have={have} narrow={narrow} priceAt={priceAt} closed={closed?.(item)} buy={buy} chosen={chosen === at} onChoose={() => setChosen(at)} onBuy={() => onBuy(item, at)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
                         })}
                     </View>
                 ))}
@@ -52,19 +59,52 @@ export function Shop<T extends ItemLook>({ items, have, onBuy, columns = 2, clos
 const CARD_PAD = 8
 const WRAP = { flexShrink: 1, whiteSpace: "normal" } as const
 
-function ShopCard({ item, have, narrow, priceAt, closed, onBuy, style }: { item: ItemLook; have: number; narrow: boolean; priceAt: "under" | "right"; closed?: string; onBuy: () => string | void; style?: ViewStyle }) {
+interface ShopCardProps {
+    item: ItemLook
+    have: number
+    narrow: boolean
+    priceAt: "under" | "right"
+    closed?: string
+    buy?: string
+    chosen: boolean
+    onChoose: () => void
+    onBuy: () => string | void
+    style?: ViewStyle
+}
+
+function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, onBuy, style }: ShopCardProps) {
     const { metrics } = useArt()
     const words = useWords()
     const [refused, setRefused] = useState<string | null>(null)
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
     useEffect(() => () => clearTimeout(timer.current), [])
     const price = item.price ?? 0
-    const press = () => {
+    const row = useRef<any>(null)
+    const button = useRef<any>(null)
+    const pointing = usePointing()
+    const [pointed, setPointed] = useState(false)
+    const purchase = () => {
         const reason = onBuy() ?? (price > have ? words.short(price - have) : null)
         clearTimeout(timer.current)
         setRefused(reason)
         if (reason !== null) timer.current = setTimeout(() => setRefused(null), 2200)
     }
+    // What the player cannot pay for says so at the first press.
+    const ready = buy !== undefined && chosen && closed === undefined && price <= have
+    const byKeys = useRef(false)
+    const press = (e: PointerEventData) => {
+        byKeys.current = e.pointerId === -1
+        if (buy !== undefined) onChoose()
+        if (buy === undefined || price > have) purchase()
+        else if (ready && byKeys.current) focusElement(button.current)
+    }
+    // With keys the focus goes on to the button, and back to the row when the money runs out.
+    const wasReady = useRef(false)
+    useEffect(() => {
+        if (byKeys.current && ready) focusElement(button.current)
+        else if (byKeys.current && wasReady.current && chosen) focusFirstIn(row.current)
+        wasReady.current = ready
+    }, [ready, chosen])
     const main = item.stats?.find((stat) => stat.value !== 0)
     const about = item.use ?? [item.slot, item.kind].filter(Boolean).join(" · ")
     const atRight = priceAt === "right"
@@ -101,15 +141,20 @@ function ShopCard({ item, have, narrow, priceAt, closed, onBuy, style }: { item:
     const bigPrice = <Price amount={price} have={closed === undefined ? have : undefined} as="name" tone={closed === undefined ? "onInset" : "muted"} size={24} style={{ marginLeft: 6, marginRight: 4 }} />
     // The whole card takes a press. Keys and a gamepad land on its slot.
     return (
-        <View className={HOST_CLASS} onClick={closed === undefined ? press : undefined} style={{ flexDirection: "row", alignItems: "center", padding: CARD_PAD, ...style }}>
+        <View ref={row} className={HOST_CLASS} onClick={closed === undefined ? press : undefined} onPointerEnter={(e) => { if (pointing.byMouse(e)) setPointed(true) }} onPointerLeave={() => setPointed(false)} style={{ flexDirection: "row", alignItems: "center", padding: CARD_PAD, ...style }}>
             <Art name="inset" />
-            <ItemSlot item={item} size={metrics.slot} disabled={closed !== undefined} onClick={(e) => { e.stopPropagation(); press() }} hint={closed} />
+            <ItemSlot item={item} size={metrics.slot} selected={buy !== undefined && chosen} pointed={pointed} disabled={closed !== undefined} onClick={(e) => { e.stopPropagation(); press(e) }} hint={closed} />
             <View pickingMode="Ignore" style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0, marginLeft: 10 }}>
                 <Say tone="onInset" style={{ whiteSpace: "normal" }}>{item.name}</Say>
                 {atRight ? why ?? mainLine : mainLine}
                 {atRight ? shut : priceLine}
             </View>
-            {atRight ? bigPrice : mainColumn}
+            {ready ? <View pickingMode="Ignore" style={{ visibility: "hidden" }}>{atRight ? bigPrice : mainColumn}</View> : atRight ? bigPrice : mainColumn}
+            {ready ? (
+                <KitButton ref={button} intent="primary" size="sm" onClick={(e) => { e.stopPropagation(); byKeys.current = e.pointerId === -1; purchase() }} style={{ position: "absolute", right: CARD_PAD, ...(mainUnder && !atRight ? { bottom: CARD_PAD } : null), ...(refused === null ? null : { opacity: 0 }) }}>
+                    {atRight ? `${buy} ${thousands(price)}` : buy}
+                </KitButton>
+            ) : null}
         </View>
     )
 }

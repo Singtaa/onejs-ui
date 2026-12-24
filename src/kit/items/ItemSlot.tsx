@@ -31,11 +31,13 @@ export interface ItemSlotProps {
     hint?: string
     onClick?: (e: PointerEventData) => void
     onHover?: () => void
+    /** The mouse is on the row around the slot, which shows the card as the slot itself does. */
+    pointed?: boolean
     style?: ViewStyle
 }
 
 /** One place for an item. */
-export function ItemSlot({ item, place, size, selected = false, disabled = false, locked = false, fresh = false, empty, name, tip = true, hint, onClick, onHover, style }: ItemSlotProps) {
+export function ItemSlot({ item, place, size, selected = false, disabled = false, locked = false, fresh = false, empty, name, tip = true, hint, onClick, onHover, pointed: around = false, style }: ItemSlotProps) {
     const { metrics } = useArt()
     const screen = useScreen()
     const drag = useDragContext()
@@ -47,7 +49,13 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
     const register = drag?.register
     useEffect(() => place === undefined ? undefined : register?.(place, ref), [place, register])
 
+    const over = useRef(false)
     const show = () => {
+        if (!over.current) {
+            // Focus that no key moved here, such as a window's when it closes, is not the player looking.
+            if (!pointed.byKeys) return
+            pointed.focused = ref.current
+        }
         onHover?.()
         if (has) pointed.on(ref.current, item)
         else pointed.off(ref.current)
@@ -60,6 +68,14 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
     const shown = useRef(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { if (shown.current) show() }, [item, hint])
+    const enter = () => { over.current = shown.current = true; if (drag?.from == null) show() }
+    const leave = () => { over.current = shown.current = false; hide() }
+    const wasAround = useRef(false)
+    useEffect(() => {
+        if (around !== wasAround.current) (around ? enter : leave)()
+        wasAround.current = around
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [around])
     useEffect(() => { const slot = ref.current; return () => { screen.hideTip(slot); pointed.off(slot) } }, [screen, pointed])
 
     const dragged = useRef(false)
@@ -84,8 +100,8 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             onBlur={() => { shown.current = false; hide() }}
             {...pull}
             onPointerDown={(e) => { dragged.current = false; if (movable) pull.onPointerDown(e) }}
-            onPointerEnter={() => { shown.current = true; if (drag?.from == null) show() }}
-            onPointerLeave={() => { shown.current = false; hide() }}
+            onPointerEnter={enter}
+            onPointerLeave={() => { if (!around) leave() }}
             style={{ width: side, height: side, ...(takes === false ? { opacity: 0.35 } : null), ...style }}
         >
             {has ? (
