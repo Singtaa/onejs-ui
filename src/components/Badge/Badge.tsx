@@ -2,6 +2,7 @@ import type { ElementRef } from "../../utils/elementRef"
 import { View, Text, type ViewProps } from "onejs-react"
 import { cx } from "../../utils/cx"
 import type { StatusIntent } from "../../utils/intent"
+import { useArt } from "../../kit/art"
 import styles from "./Badge.module.uss"
 
 /** @deprecated Use `StatusIntent`, the vocabulary Badge shares with Toast. */
@@ -25,8 +26,10 @@ const intentClass: Record<StatusIntent, string | undefined> = {
 
 /** Small pill label for statuses, counts, and tags. */
 export function Badge({ intent = "neutral", className, children, ...rest }: BadgeProps) {
+  // A drawn card is as bright as a neutral badge, so there it stands on the sunken ground.
+  const drawn = useArt().has("panel")
   return (
-    <View className={cx(styles.badge, intentClass[intent], className)} {...rest}>
+    <View className={cx(styles.badge, intent === "neutral" && drawn ? styles.sunk : intentClass[intent], className)} {...rest}>
       <Text>{children}</Text>
     </View>
   )

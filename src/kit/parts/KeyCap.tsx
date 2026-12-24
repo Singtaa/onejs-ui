@@ -9,7 +9,7 @@ export function KeyCap({ of, size, style }: { of: string; size?: number; style?:
     return (
         <View pickingMode="Ignore" style={{ height: side, minWidth: side, paddingLeft: of.length > 1 ? 8 : 0, paddingRight: of.length > 1 ? 8 : 0, alignItems: "center", justifyContent: "center", flexShrink: 0, ...style }}>
             <Art name="keycap" />
-            <Say as="small" tone="onButton" align="center" style={{ fontSize: side * 0.54 }}>{of}</Say>
+            <Say as="small" tone="onButton" align="center" style={{ fontSize: Math.max(side * 0.54, metrics.fontStep * 2) }}>{of}</Say>
         </View>
     )
 }

@@ -97,6 +97,7 @@ Rarity means the same in every theme: the same five hues, in the theme's own sha
 | `ornaments` | what sticks out of a `window`, `panel`, `tooltip`, `toast`, `unitFrame` or `actionBar`: a bow, a strip of tape, a corner |
 | `motion` | how a `window`, `tooltip` and `toast` come in (`ms`, `ease`: out, back, steps; `scale` `x` `y` `rotate`), and `over`, `down`, `sink` for what is pressed; `glint`: `ms`, `ease` |
 | `barShape` | a fill in blocks: `step`, `gap`, `lean` |
+| `cooldown` | the shade over a slot that is not ready: `color`, `opacity`, `radius` for a round slot |
 | `items` | item pictures and faces by name |
 
 One unit is one pixel at 1080p.
@@ -110,7 +111,7 @@ A name a theme leaves out is drawn flat from its tokens.
 | Frames | `window` `title` `glint` (a light that crosses a title as it opens and a main button under the pointer) `crest` `close` `panel` `inset` `banner` `divider` `tooltip` `toast` `unitFrame` `actionBar` |
 | Buttons | `button` `buttonPrimary` `buttonDanger` `iconButton` `tab` `tabSide` `field` `row` |
 | Slots | `slot` `slotCommon` `slotUncommon` `slotRare` `slotEpic` `slotLegendary` `slotSelected` |
-| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `portrait` `coin` `keycap` `badge` `count` (behind how many, on a slot) |
+| Bars | `barFrame` `barGround` (under the fill, as large as the frame) `barFill` `barTip` `barLabel` (behind the words; a bar in blocks gets a plain plate without it) `portrait` `coin` `keycap` `badge` `count` (behind how many, on a slot) |
 | Controls | `checkbox` `checkboxOn` `radio` `radioOn` `switch` `switchOn` `knob` `rail` `railFill` `thumb` `scrollRail` `scrollThumb` |
 
 ```ts
@@ -124,7 +125,7 @@ button: { image: "button.png", over: "button-over.png", down: "button-down.png",
 | `slice` | what must not stretch, from each edge |
 | `outset` | how far the picture reaches past the part's own box: a shadow, a glow |
 | `pad` | the room inside for what the part holds |
-| `trim` | small pictures repeated along a side, a whole number of times: `image`, `off` (while disabled), `width`, `height`, `side`, `in` (how far inside the edge, below zero hangs out), `ends` (free at the start and end) |
+| `trim` | small pictures repeated along a side, a whole number of times: `image`, `on` (while chosen), `off` (while disabled), `width`, `height`, `side`, `in` (how far inside the edge, below zero hangs out), `ends` (free at the start and end) |
 
 Sizes are in units, one number or `[top, right, bottom, left]`. Draw `barFill` in greys: the kit colours it for each kind of bar.
 

@@ -8,8 +8,9 @@
     padding: 0 12px;
     margin: 0;
     color: var(--ojs-on-inset);
-    font-size: 18px;
     --unity-cursor-color: var(--ojs-on-inset);
     --unity-selection-color: var(--ojs-selected);
 }
-.empty :global(.unity-base-text-field__input) { color: var(--ojs-fg-muted); }
+/* The words are an element of their own, with a colour of their own. */
+.field :global(.unity-text-element) { color: var(--ojs-on-inset); }
+.empty :global(.unity-text-element) { color: var(--ojs-fg-muted); }

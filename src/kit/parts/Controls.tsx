@@ -158,7 +158,7 @@ export function Field({ value, onChange, password, disabled, width = 280, style,
                 onFocusIn={(e) => { setFocused(true); onFocusIn?.(e) }}
                 onFocusOut={(e) => { setFocused(false); onFocusOut?.(e) }}
                 className={cx(styles.field, value === "" ? styles.empty : undefined, className)}
-                style={art.text("body")}
+                style={{ fontSize: 18, ...art.text("body") }}
             />
         </View>
     )

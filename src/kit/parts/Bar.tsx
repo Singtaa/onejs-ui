@@ -3,7 +3,7 @@ import { View, useDrawing, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
 import { useTheme } from "../../theme"
 import { withKitTokens } from "../../theme/kitTokens"
-import { Art, sides, useArt, type BarShape } from "../art"
+import { Art, padOf, sides, useArt, type BarShape } from "../art"
 import { blocksOf } from "./blocks"
 import { Say } from "./Say"
 import styles from "./parts.module.uss"
@@ -28,7 +28,8 @@ export interface BarProps {
 export function Bar({ value, max, kind = "health", color, label = false, height, trail = true, style }: BarProps) {
     const art = useArt()
     const { tokens } = useTheme()
-    const paint = color ?? withKitTokens(tokens)[kind]!
+    const { [kind]: own, barGround } = withKitTokens(tokens)
+    const paint = color ?? own!
     const part = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0
     const tall = height ?? art.metrics.bar
     const [top, right, bottom, left] = sides(art.piece("barFrame")?.pad ?? 0)
@@ -48,7 +49,20 @@ export function Bar({ value, max, kind = "health", color, label = false, height,
                 )}
             </View>
             <Art name="barFrame" style={art.has("barFrame") ? undefined : { borderRadius: tall / 2 }} />
-            {words ? <Say as="count" tone="onBar" align="center" style={{ fontSize: Math.max(12, Math.min(18, tall * 0.62)) }}>{words}</Say> : null}
+            {words ? <Label plain={art.barShape.step ? barGround : undefined} size={Math.max(12, Math.min(18, tall * 0.62))}>{words}</Label> : null}
+        </View>
+    )
+}
+
+/** A bar's words, on the theme's plate, or on a `plain` one of this colour: the gaps between blocks would cut through them. */
+function Label({ plain, size, children }: { plain?: string; size: number; children: string }) {
+    const art = useArt()
+    const drawn = art.has("barLabel")
+    const plate: ViewStyle = drawn ? padOf(art.piece("barLabel"), 8) : { paddingLeft: 8, paddingRight: 8, backgroundColor: plain }
+    return (
+        <View pickingMode="Ignore" style={{ alignSelf: "center", flexShrink: 0, ...plate }}>
+            {drawn ? <Art name="barLabel" /> : null}
+            <Say as="count" tone="onBar" align="center" style={{ fontSize: size }}>{children}</Say>
         </View>
     )
 }

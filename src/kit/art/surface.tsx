@@ -14,6 +14,8 @@ const BARE: ViewStyle = {
  * goes in first. Both are empty when the theme has no such piece.
  */
 export function useSurface(name: PieceName): { style: ViewStyle | undefined; art: ReactNode } {
-    const piece = useArt().piece(name)
-    return piece === undefined ? { style: undefined, art: null } : { style: { ...BARE, ...padOf(piece, 16) }, art: <Art name={name} /> }
+    const art = useArt()
+    const piece = art.piece(name)
+    const font = art.font("body")
+    return piece === undefined ? { style: undefined, art: null } : { style: { ...BARE, ...padOf(piece, 16), ...(font ? { fontFamily: font } : null) }, art: <Art name={name} /> }
 }

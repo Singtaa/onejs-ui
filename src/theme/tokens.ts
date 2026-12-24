@@ -78,6 +78,10 @@ export interface ThemeTokens {
   success: string
   warning: string
   info: string
+  /** Words on each of the three. White, near black and white when left out. */
+  onSuccess?: string
+  onWarning?: string
+  onInfo?: string
 
   // Radii
   radiusSm: string

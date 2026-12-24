@@ -27,11 +27,14 @@
 
 .trimAcross {
     position: absolute;
+    /* From the start: centred, an even number would leave half a picture at both ends. */
+    background-position-x: left;
     background-repeat: round no-repeat;
 }
 
 .trimDown {
     position: absolute;
+    background-position-y: top;
     background-repeat: no-repeat round;
 }
 

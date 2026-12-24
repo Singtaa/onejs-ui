@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { View, useDrawing } from "onejs-react"
+import { useArt } from "../art"
 import { shortTime } from "./blocks"
 import { Say } from "./Say"
 
@@ -22,6 +23,7 @@ export function useCooling(time: CooldownTime | null | undefined): boolean {
 
 /** The dark clock hand over a slot that is not ready, with the seconds left. */
 export function CooldownShade({ time, size, inset = 4 }: { time: CooldownTime; size: number; inset?: number }) {
+    const { cooldown: look } = useArt()
     const ref = useRef<any>(null)
     const [words, setWords] = useState(() => shortTime(time.start + time.ms - performance.now()))
     const side = size - inset * 2
@@ -32,12 +34,12 @@ export function CooldownShade({ time, size, inset = 4 }: { time: CooldownTime; s
         if (left <= 0) return
         const turn = Math.PI * 2 * (1 - left / time.ms)
         const half = side / 2
-        p.fillColor("#000000", 0.62).beginPath().moveTo(half, half)
+        p.fillColor(look.color, look.opacity).beginPath().moveTo(half, half)
         for (const [x, y] of shadeCorners(turn, half)) p.lineTo(x, y)
         p.closePath().fill()
     }, "frame")
     return (
-        <View pickingMode="Ignore" style={{ position: "absolute", left: inset, top: inset, width: side, height: side, justifyContent: "center" }}>
+        <View pickingMode="Ignore" style={{ position: "absolute", left: inset, top: inset, width: side, height: side, justifyContent: "center", ...(look.radius > 0 ? { borderRadius: look.radius, overflow: "hidden" } : null) }}>
             <View ref={ref} pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, width: side, height: side }} />
             <Say as="count" align="center" style={{ fontSize: side * 0.36 }}>{words}</Say>
         </View>

@@ -9,7 +9,7 @@ export type PieceName =
     | "button" | "buttonPrimary" | "buttonDanger" | "iconButton" | "tab" | "tabSide" | "field" | "row"
     | "slot" | "slotCommon" | "slotUncommon" | "slotRare" | "slotEpic" | "slotLegendary" | "slotSelected"
     | "actionBar" | "keycap" | "badge" | "count" | "glint"
-    | "barFrame" | "barGround" | "barFill" | "barTip" | "portrait" | "unitFrame" | "coin"
+    | "barFrame" | "barGround" | "barFill" | "barTip" | "barLabel" | "portrait" | "unitFrame" | "coin"
     | "checkbox" | "checkboxOn" | "radio" | "radioOn" | "switch" | "switchOn" | "knob"
     | "rail" | "railFill" | "thumb" | "scrollRail" | "scrollThumb"
 
@@ -38,6 +38,8 @@ export interface ArtPiece {
 /** A small picture repeated along one side of a piece, a whole number of times. Its size is a guide: it gives a little so that it fits. */
 export interface Trim {
     image: string
+    /** The picture while the part is chosen. */
+    on?: string
     /** The picture while the part is disabled. */
     off?: string
     width: number
@@ -154,9 +156,20 @@ export interface ThemeArt {
     ornaments?: Partial<Record<OrnamentPlace, readonly Ornament[]>>
     motion?: Partial<KitMotion>
     barShape?: BarShape
+    cooldown?: Partial<CooldownLook>
     /** Item pictures by name, for `ItemSlot` and friends. */
     items?: Readonly<Record<string, string>>
 }
+
+/** The shade over a slot that is not ready. */
+export interface CooldownLook {
+    color: string
+    opacity: number
+    /** How round its corners are, for a slot with round ones. */
+    radius: number
+}
+
+export const DEFAULT_COOLDOWN: CooldownLook = { color: "#000000", opacity: 0.62, radius: 0 }
 
 export const DEFAULT_METRICS: KitMetrics = {
     fontStep: 0, slot: 64, slotGap: 8, bar: 24,
@@ -189,6 +202,7 @@ export function pictureNames(art: ThemeArt): string[] {
         }
         for (const trim of piece.trim ?? []) {
             names.add(trim.image)
+            if (trim.on) names.add(trim.on)
             if (trim.off) names.add(trim.off)
         }
     }
