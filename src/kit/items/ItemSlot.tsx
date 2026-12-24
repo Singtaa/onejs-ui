@@ -76,7 +76,7 @@ export function ItemSlot({ item, place, size, selected = false, disabled = false
             style={{ width: side, height: side, ...style }}
         >
             {has ? (
-                <ItemPicture item={item} size={side * 0.82} style={drag?.from === place && place !== undefined ? { opacity: 0.3 } : undefined} />
+                <ItemPicture item={item} size={side * 0.82} style={drag?.from === place && place !== undefined ? { opacity: 0.3 } : disabled ? { opacity: 0.4 } : undefined} />
             ) : locked ? (
                 <Icon name="lock" size={side * 0.4} tone="onSlot" style={{ opacity: 0.75 }} />
             ) : empty ? (

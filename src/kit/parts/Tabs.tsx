@@ -45,8 +45,8 @@ export function Tabs({ items, value, onChange, side = "top", fill = side === "to
                             ...(top ? { marginLeft: gap } : { marginTop: gap }),
                         }}
                     >
-                        {item.icon ? <Icon name={item.icon} size={24} tone={chosen ? "onSelected" : "onTab"} /> : null}
-                        {item.label ? <Say as="tab" tone={chosen ? "onSelected" : "onTab"} style={item.icon ? { marginLeft: 8 } : undefined}>{item.label}</Say> : null}
+                        {item.icon ? <Icon name={item.icon} size={24} tone={item.disabled ? "muted" : chosen ? "onSelected" : "onTab"} /> : null}
+                        {item.label ? <Say as="tab" tone={item.disabled ? "muted" : chosen ? "onSelected" : "onTab"} style={item.icon ? { marginLeft: 8 } : undefined}>{item.label}</Say> : null}
                     </Press>
                 )
             })}
