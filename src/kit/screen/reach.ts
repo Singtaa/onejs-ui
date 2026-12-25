@@ -1,3 +1,4 @@
+import { isSameElement } from "../../foundation/focus/focusUtils.ts"
 import type { Box } from "./place"
 
 export type Way = "up" | "down" | "left" | "right"
@@ -32,7 +33,7 @@ export function wentOn(from: Box, to: Box, way: Way): boolean {
  * Left and right only go to what lies more beside than above or below, or a
  * step to the left would end up in the tabs. -1 when there is none.
  */
-export function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
+function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
     const a = turned(from, way)
     const level = way === "left" || way === "right"
     const ahead = boxes.flatMap((box, index) => {
@@ -52,30 +53,53 @@ const cut = (a: Box, b: Box): Box => {
     return { x, y, width: Math.min(a.x + a.width, b.x + b.width) - x, height: Math.min(a.y + a.height, b.y + b.height) - y }
 }
 
+export interface Reachable {
+    element: any
+    box: Box
+    /** How many of the elements round `from`, counted from the root, are round this one too. */
+    shared: number
+}
+
 /**
  * What can take the focus under `root` and shows on the screen. It asks Unity
  * about every element there, so it is for a step that led nowhere and not for
  * every step.
  */
-export function reachable(root: any, leaveOut: (element: any) => boolean): { element: any; box: Box }[] {
-    const found: { element: any; box: Box }[] = []
-    const look = (element: any, seen: Box) => {
+export function reachable(root: any, from: any, leaveOut: (element: any) => boolean): Reachable[] {
+    const found: Reachable[] = []
+    const round: any[] = []
+    for (let one = from; one && !isSameElement(one, root); one = one.parent) round.unshift(one)
+    const look = (element: any, seen: Box, shared: number) => {
         if (!element || leaveOut(element) || element.enabledSelf === false) return
         const { x, y, width, height } = element.worldBound
         const box = { x, y, width, height }
         const part = cut(box, seen)
         const shows = part.width > 0 && part.height > 0
         if (element.focusable && element.tabIndex >= 0) {
-            if (shows) found.push({ element, box })
+            if (shows) found.push({ element, box, shared })
             return
         }
         // Only a list that scrolls hides what lies outside its box.
         const scrolls = element.ClassListContains?.("unity-scroll-view") === true
         if (scrolls && !shows) return
         const count = element.childCount ?? 0
-        for (let i = 0; i < count; i++) look(element[i], scrolls ? part : seen)
+        for (let i = 0; i < count; i++) {
+            const child = element[i]
+            look(child, scrolls ? part : seen, round.length > shared && isSameElement(child, round[shared]) ? shared + 1 : shared)
+        }
     }
     const { x, y, width, height } = root.worldBound
-    look(root, { x, y, width, height })
+    look(root, { x, y, width, height }, 0)
     return found
+}
+
+/** The control to go to from `from`, or null. The nearest in its own group comes first, then in the group round that one: a tab leads to its page, and not to the panel beside it. */
+export function stepAside(from: Box, parts: readonly Reachable[], way: Way): any {
+    const groups = [...new Set(parts.map((part) => part.shared))].sort((a, b) => b - a)
+    for (const group of groups) {
+        const near = parts.filter((part) => part.shared >= group)
+        const next = nextAside(from, near.map((part) => part.box), way)
+        if (next >= 0) return near[next].element
+    }
+    return null
 }

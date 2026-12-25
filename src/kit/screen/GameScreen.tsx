@@ -3,7 +3,7 @@ import { Portal, View, type NavigationEventData, type PointerEventData, type Vie
 import { focusElement, getFocusedElement, isSameElement, isWithin } from "../../foundation/focus"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
-import { isWay, nextAside, reachable, wentOn } from "./reach"
+import { isWay, reachable, stepAside, wentOn } from "./reach"
 import { thousands } from "../../utils/thousands"
 
 export interface ScreenSpace {
@@ -143,9 +143,9 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
             // A popup keeps the focus in it.
             let within = inner.current
             if (isWithin(popup, from)) for (within = from; !isSameElement(within.parent, popup);) within = within.parent
-            const parts = reachable(within, (part) => isSameElement(part, popup) || isSameElement(part, drag))
-            const next = nextAside(at, parts.map((part) => part.box), way)
-            if (next >= 0) focusElement(parts[next].element)
+            const parts = reachable(within, from, (part) => isSameElement(part, popup) || isSameElement(part, drag))
+            const next = stepAside(at, parts, way)
+            if (next) focusElement(next)
         })
     }
     const mouse = useRef({ x: 0, y: 0 })

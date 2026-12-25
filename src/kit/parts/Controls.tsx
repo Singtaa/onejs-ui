@@ -77,7 +77,7 @@ export function Pick<T extends string>({ value, options, onChange, row = false, 
                 const chosen = option.value === value
                 const off = disabled || option.disabled
                 return (
-                    <Press key={option.value} art="iconButton" selected={chosen} disabled={off} onClick={() => { if (!chosen) onChange(option.value) }} style={{ height: art.metrics.buttonMd, flexGrow: 1, flexBasis: 0, paddingLeft: 14, paddingRight: 14, marginLeft: i === 0 ? 0 : 10 }}>
+                    <Press key={option.value} art="iconButton" selected={chosen} disabled={off} onClick={() => { if (!chosen) onChange(option.value) }} style={{ height: art.metrics.buttonMd, flexGrow: 1, paddingLeft: 14, paddingRight: 14, marginLeft: i === 0 ? 0 : 10 }}>
                         <Say as="button" tone={off ? "muted" : chosen ? "onSelected" : "onButton"}>{option.label}</Say>
                     </Press>
                 )
