@@ -14,14 +14,19 @@
 }
 
 .host:hover > .over,
-.pressed > .down {
+.host:hover > .inner > .over,
+.pressed > .down,
+.pressed > .inner > .down {
     visibility: visible;
 }
 
+/* The held picture hides the other two. A part without one keeps the picture it had. */
 .host:hover > .hidesOver,
+.host:hover > .inner > .hidesOver,
 .pressed > .hidesDown,
-.host.pressed:hover > .over,
-.pressed > .over {
+.pressed > .inner > .hidesDown,
+.host.pressed:hover > .hidesDown,
+.host.pressed:hover > .inner > .hidesDown {
     visibility: hidden;
 }
 
@@ -136,6 +141,11 @@
 
 .host:hover > .bare {
     background-color: var(--ojs-overlay-hover);
+}
+
+.pressed > .shades,
+.pressed > .inner > .shades {
+    opacity: 0.8;
 }
 
 .pressed > .bare {

@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef } from "react"
+import { useCallback, useMemo } from "react"
 import type { KeyEventData, NavigationEventData, PointerEventData } from "onejs-react"
+import { oncePerPress } from "./oncePerPress"
 import { synthesizedClick } from "./synthesizedClick"
 
 /**
@@ -7,12 +8,9 @@ import { synthesizedClick } from "./synthesizedClick"
  * one press arriving as both a NavigationSubmit and a KeyDown.
  */
 export function useActivation(onClick: ((e: PointerEventData) => void) | undefined, disabled: boolean | undefined) {
-    const activating = useRef(false)
     const activate = useCallback(() => {
-        if (disabled || activating.current) return
-        activating.current = true
-        requestAnimationFrame(() => { activating.current = false })
-        onClick?.(synthesizedClick())
+        if (disabled || !onClick || !oncePerPress()) return
+        onClick(synthesizedClick())
     }, [onClick, disabled])
     const onNavigationSubmit = useCallback((_e: NavigationEventData) => activate(), [activate])
     const onKeyDown = useCallback((e: KeyEventData) => {

@@ -1,6 +1,8 @@
 export { ItemDrag, useItemDrag } from "./ItemDrag"
 export type { ItemDragProps, ItemDragState } from "./ItemDrag"
 export { ItemDrop } from "./ItemDrop"
+export { ItemFrame } from "./ItemFrame"
+export type { ItemFrameProps } from "./ItemFrame"
 export { ItemGrid } from "./ItemGrid"
 export type { ItemGridProps } from "./ItemGrid"
 export { ItemPicture } from "./ItemPicture"

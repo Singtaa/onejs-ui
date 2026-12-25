@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from "react"
 import { TextField, View, type NavigationEventData, type PointerEventData, type TextFieldProps, type ViewStyle } from "onejs-react"
 import { cx } from "../../utils/cx"
 import type { ElementRef } from "../../utils/elementRef"
-import { Art, FocusRing, HOST_CLASS, padOf, useArt } from "../art"
+import { Art, FocusRing, HOST_CLASS, INNER_CLASS, padOf, PRESSED_CLASS, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { Icon } from "../icons"
 import { KitButton } from "./KitButton"
@@ -11,11 +11,14 @@ import { Say } from "./Say"
 import { stepTo } from "./step"
 import styles from "./controls.module.uss"
 
-/** Left and right change the value of a control that has the focus; up and down go on to the next one. */
+/**
+ * Left and right change the value of a control that has the focus; up and down go on to the next one.
+ * The move is marked as used and still goes up to the root: the focus ring comes back there after the mouse was used,
+ * and a gamepad's stick sends nothing else to bring it.
+ */
 const sideways = (go: (way: 1 | -1) => void) => (e: NavigationEventData) => {
-    if (e.direction !== "left" && e.direction !== "right") return
+    if (e.defaultPrevented || e.direction !== "left" && e.direction !== "right") return
     e.preventDefault()
-    e.stopPropagation()
     go(e.direction === "right" ? 1 : -1)
 }
 
@@ -59,13 +62,28 @@ export interface PickProps<T extends string> {
     options: readonly { value: T; label: string; disabled?: boolean }[]
     onChange: (value: T) => void
     row?: boolean
+    /** Draw them as buttons side by side, the chosen one filled in, in place of round boxes with words. */
+    buttons?: boolean
     disabled?: boolean
     style?: ViewStyle
 }
 
 /** One of a few, all in sight. */
-export function Pick<T extends string>({ value, options, onChange, row = false, disabled, style }: PickProps<T>) {
+export function Pick<T extends string>({ value, options, onChange, row = false, buttons = false, disabled, style }: PickProps<T>) {
     const art = useArt()
+    if (buttons) return (
+        <View style={{ flexDirection: "row", flexShrink: 0, ...style }}>
+            {options.map((option, i) => {
+                const chosen = option.value === value
+                const off = disabled || option.disabled
+                return (
+                    <Press key={option.value} art="iconButton" selected={chosen} disabled={off} onClick={() => { if (!chosen) onChange(option.value) }} style={{ height: art.metrics.buttonMd, flexGrow: 1, flexBasis: 0, paddingLeft: 14, paddingRight: 14, marginLeft: i === 0 ? 0 : 10 }}>
+                        <Say as="button" tone={off ? "muted" : chosen ? "onSelected" : "onButton"}>{option.label}</Say>
+                    </Press>
+                )
+            })}
+        </View>
+    )
     const side = art.metrics.check
     return (
         <View style={{ flexDirection: row ? "row" : "column", ...style }}>
@@ -111,22 +129,24 @@ export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled 
         const bound = box.current?.worldBound
         if (bound && bound.width > 0) set(min + ((e.x - bound.x) / bound.width * width - thumb / 2) / run * (max - min))
     }
-    const drag = usePointerDrag(box, { onMove: (_dx, _dy, e) => fromPointer(e) })
+    const [held, setHeld] = useState(false)
+    const letGo = () => setHeld(false)
+    const drag = usePointerDrag(box, { onMove: (_dx, _dy, e) => fromPointer(e), onEnd: letGo, onLost: letGo })
     return (
         <View
             ref={box}
             focusable={!disabled}
-            className={HOST_CLASS}
+            className={cx(HOST_CLASS, held && !disabled ? PRESSED_CLASS : undefined)}
             {...(disabled ? null : drag)}
-            onPointerDown={disabled ? undefined : (e) => { drag.onPointerDown(e); fromPointer(e) }}
+            onPointerDown={disabled ? undefined : (e) => { if (e.button !== 0) return; setHeld(true); drag.onPointerDown(e); fromPointer(e) }}
             onNavigationMove={disabled ? undefined : sideways((way) => set(value + way * Math.max(step, (max - min) / 20)))}
-            style={{ width, height: Math.max(thumb, 28), justifyContent: "center", flexShrink: 0, opacity: disabled ? 0.5 : 1, ...style }}
+            style={{ width, height: Math.max(thumb, 28), justifyContent: "center", flexShrink: 0, ...style }}
         >
-            <View pickingMode="Ignore" style={{ height: rail }}>
+            <View pickingMode="Ignore" style={{ height: rail, opacity: disabled ? 0.5 : 1 }}>
                 <Art name="rail" round={rail / 2} />
                 <View pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: thumb / 2 + run * part }}><Art name="railFill" round={rail / 2} /></View>
             </View>
-            <View pickingMode="Ignore" style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" round={thumb / 2} /></View>
+            <View pickingMode="Ignore" className={INNER_CLASS} style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" disabled={disabled} round={thumb / 2} shades /></View>
             <FocusRing />
         </View>
     )

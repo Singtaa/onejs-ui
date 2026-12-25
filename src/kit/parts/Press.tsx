@@ -52,7 +52,7 @@ export function Press({
             onNavigationSubmit={(e: NavigationEventData) => { keys.onNavigationSubmit(e); onNavigationSubmit?.(e) }}
             {...rest}
         >
-            <Art name={name} on={selected} disabled={disabled} round={round} />
+            <Art name={name} on={selected} disabled={disabled} round={round} shades />
             {name === "buttonPrimary" ? <Glint play={glints} /> : null}
             {children}
             <FocusRing radius={ring} />

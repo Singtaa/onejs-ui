@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
-import { Portal, View, type PointerEventData, type ViewStyle } from "onejs-react"
+import { Portal, View, type NavigationEventData, type PointerEventData, type ViewStyle } from "onejs-react"
+import { focusElement, getFocusedElement, isSameElement, isWithin } from "../../foundation/focus"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
+import { isWay, nextAside, reachable, wentOn } from "./reach"
 import { thousands } from "../../utils/thousands"
 
 export interface ScreenSpace {
@@ -126,6 +128,26 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
     const [quiet, setQuiet] = useState(true)
     const [pointed] = useState(pointing)
     const wake = () => { pointed.byKeys = true; if (quiet) setQuiet(false) }
+    // Unity looks for the next control straight ahead only. When none is there, this goes to one that lies aside.
+    // It looks after Unity has, so it changes no step Unity takes, nor one a part has used for itself.
+    const step = (e: NavigationEventData) => {
+        wake()
+        const way = e.direction
+        const from = getFocusedElement() as any
+        if (e.defaultPrevented || !isWay(way) || !from) return
+        requestAnimationFrame(() => {
+            const now = getFocusedElement() as any
+            if (!now || !box.current || !isWithin(inner.current, from)) return
+            const at = from.worldBound
+            if (!isSameElement(now, from) && wentOn(at, now.worldBound, way)) return
+            // A popup keeps the focus in it.
+            let within = inner.current
+            if (isWithin(popup, from)) for (within = from; !isSameElement(within.parent, popup);) within = within.parent
+            const parts = reachable(within, (part) => isSameElement(part, popup) || isSameElement(part, drag))
+            const next = nextAside(at, parts.map((part) => part.box), way)
+            if (next >= 0) focusElement(parts[next].element)
+        })
+    }
     const mouse = useRef({ x: 0, y: 0 })
 
     const { width, height, scale } = fit ? fitScreen(size.width, size.height, wide) : { ...size, scale: 1 }
@@ -155,7 +177,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
     const ready = size.width > 0 && size.height > 0
 
     return (
-        <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={wake} onNavigationSubmit={wake} onPointerMove={moved} onPointerDown={touched} onPointerUp={touched} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
+        <View ref={box} className={quiet ? QUIET_CLASS : undefined} onKeyDown={wake} onNavigationMove={step} onNavigationSubmit={wake} onPointerMove={moved} onPointerDown={touched} onPointerUp={touched} onGeometryChanged={measure} style={{ flexGrow: 1, width: "100%", height: "100%", overflow: "hidden", ...(font ? { fontFamily: font } : null), ...style }}>
             <ScreenContext.Provider value={space}>
                 <LayerContext.Provider value={layers}>
                     <PointedContext.Provider value={pointed}>

@@ -11,6 +11,8 @@ export const HOST_CLASS = styles.host
 /** Class for a root that shows no focus ring yet. */
 export const QUIET_CLASS = styles.quiet
 export const PRESSED_CLASS = styles.pressed
+/** Class for a small part inside such an element, whose `Art` answers with it: the thumb of a slider. */
+export const INNER_CLASS = styles.inner
 
 const FLAT: Partial<Record<PieceName, string>> = {
     window: styles.window, title: styles.title, inset: styles.inset, field: styles.inset, tooltip: styles.tooltip,
@@ -33,23 +35,28 @@ export interface ArtProps {
     tint?: string
     /** Corner radius when it is drawn flat, for round and pill shaped parts. */
     round?: number
+    /** For a part that is pressed: while it is held, a theme with no held picture of it shows its other picture darker. */
+    shades?: boolean
     /** Added to every layer. */
     style?: ViewStyle
 }
+
+/** What a held part's picture is multiplied with when the theme has none of it held. */
+const HELD = "#d0d0d0"
 
 /**
  * One piece of the theme, filling the element it is in, behind what comes after
  * it. Put it first inside an element with `HOST_CLASS` and it follows that
  * element's hover, press and focus on its own, without a render.
  */
-export function Art({ name, on = false, disabled = false, tint, round, style }: ArtProps) {
+export function Art({ name, on = false, disabled = false, tint, round, shades = false, style }: ArtProps) {
     const art = useArt()
     const piece = art.piece(name)
     if (piece === undefined) {
         return (
             <View
                 pickingMode="Ignore"
-                className={cx(styles.layer, styles.flat, FLAT[name], on ? styles.selected : undefined)}
+                className={cx(styles.layer, styles.flat, FLAT[name], on ? styles.selected : undefined, shades && !disabled ? styles.shades : undefined)}
                 style={{ ...(disabled ? { opacity: 0.5 } : null), ...(tint ? { backgroundColor: tint } : null), ...(round === undefined ? null : { borderRadius: round }), ...style }}
             />
         )
@@ -58,13 +65,16 @@ export function Art({ name, on = false, disabled = false, tint, round, style }: 
     const rest = art.picture(disabled ? piece.off : on ? piece.on : undefined) ?? art.picture(piece.image)
     const over = disabled ? undefined : art.picture(on ? piece.onOver : piece.over)
     // The held picture is the resting part pressed in; a chosen one with a picture of its own keeps it.
-    const down = disabled || (on && piece.on !== undefined) ? undefined : art.picture(piece.down)
+    const answers = !disabled && !(on && piece.on !== undefined)
+    const drawn = answers ? art.picture(piece.down) : undefined
+    const shaded = answers && shades && drawn === undefined
+    const down = shaded ? over ?? rest : drawn
     const grayed = disabled && piece.off === undefined
     return (
         <>
             <Layer picture={rest} style={grayed ? { ...base, opacity: 0.45 } : base} className={cx(over ? styles.hidesOver : undefined, down ? styles.hidesDown : undefined)} />
-            {over ? <Layer picture={over} style={base} className={styles.over} /> : null}
-            {down ? <Layer picture={down} style={base} className={styles.down} /> : null}
+            {over ? <Layer picture={over} style={base} className={cx(styles.over, down ? styles.hidesDown : undefined)} /> : null}
+            {down ? <Layer picture={down} style={shaded ? { ...base, unityBackgroundImageTintColor: tint ?? HELD } : base} className={styles.down} /> : null}
             {piece.trim?.map((trim, i) => <Strip key={i} trim={trim} picture={art.picture(disabled ? trim.off : on ? trim.on : undefined) ?? art.picture(trim.image)} opacity={grayed ? 0.45 : 1} />)}
         </>
     )

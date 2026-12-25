@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { View } from "onejs-react"
 // The file itself, so a cart gets this trap and not its container's older one: scripts/cart-kit.mjs.
 import { FocusScope } from "../../foundation/focus/FocusScope"
 import { useDismiss } from "../../foundation/overlay"
+import { oncePerPress } from "../../utils/oncePerPress"
 import { OnTop } from "../screen"
 import { KitButton } from "./KitButton"
 import { Say } from "./Say"
@@ -11,7 +12,7 @@ import styles from "./parts.module.uss"
 
 export interface PopupProps {
     open: boolean
-    /** Escape, and a press outside. Leave it out for one that must be answered. */
+    /** Escape, a gamepad's East button, and a press outside. Leave it out for one that must be answered. */
     onClose?: () => void
     children?: ReactNode
 }
@@ -19,11 +20,15 @@ export interface PopupProps {
 /** Something over the whole screen, with the rest dimmed. Focus stays in it until it closes. */
 export function Popup({ open, onClose, children }: PopupProps) {
     const box = useRef<any>(null)
-    useDismiss(box, onClose, { enabled: open, outsidePress: true })
+    const close = useRef(onClose)
+    close.current = onClose
+    // Escape comes as a key and as a cancel, a gamepad's button as a cancel alone.
+    const leave = useCallback(() => { if (oncePerPress()) close.current?.() }, [])
+    useDismiss(box, onClose && leave, { enabled: open, outsidePress: true })
     if (!open) return null
     return (
         <OnTop>
-            <View className={styles.scrim}>
+            <View className={styles.scrim} onNavigationCancel={onClose && leave}>
                 <FocusScope><View ref={box}>{children}</View></FocusScope>
             </View>
         </OnTop>
@@ -44,7 +49,7 @@ export interface ConfirmProps {
     children?: ReactNode
 }
 
-/** Asks before something that matters. */
+/** Asks before something that matters. The focus starts on No, and goes back to where it was. */
 export function Confirm({ open, title, text, yes = "Yes", no = "No", danger = false, onYes, onNo, children }: ConfirmProps) {
     return (
         <Popup open={open} onClose={onNo}>
