@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ScrollView, View, type ViewStyle } from "onejs-react"
-import { getFocusedElement, isWithin } from "../../foundation/focus/focusUtils"
-import { getModality } from "../../foundation/focus/focusVisible"
+import { getFocusedElement, isWithin, useFocusVisible } from "../../foundation/focus"
 import { Art, HOST_CLASS, moveElement, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { useScreen } from "../screen"
@@ -36,16 +35,16 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         let frame = 0
         let last = -1
         const scroller = view.current?.verticalScroller
-        const follow = () => {
+        const track = () => {
             const offset = scroller?.value ?? 0
             if (offset !== last) {
                 last = offset
                 const now = thumbOf(offset, live.current.view, live.current.content)
                 if (now) moveElement(thumb.current, { y: now.at })
             }
-            frame = requestAnimationFrame(follow)
+            frame = requestAnimationFrame(track)
         }
-        follow()
+        track()
         return () => cancelAnimationFrame(frame)
     }, [scrolls, range])
 
@@ -58,9 +57,12 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
     })
 
     // Not for a pointer: the part would move away under the press.
+    const { modality } = useFocusVisible()
+    const byKeys = useRef(true)
+    byKeys.current = modality === "keyboard"
     const showing = useRef(0)
     const showFocused = () => {
-        const focused = getModality() === "keyboard" ? getFocusedElement() : null
+        const focused = byKeys.current ? getFocusedElement() : null
         if (!focused || !isWithin(view.current, focused)) return
         const part = focused.worldBound
         const seen = view.current.worldBound
@@ -68,11 +70,15 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         if (by !== 0) view.current.verticalScroller.value += by
     }
     // The panel names the new part only once the event is over, so it is read on the next frame.
-    const onFocusIn = () => {
+    const follow = () => {
         cancelAnimationFrame(showing.current)
         showing.current = requestAnimationFrame(showFocused)
     }
-    useEffect(() => () => cancelAnimationFrame(showing.current), [])
+    // Also when the player goes from the mouse to the keys: the part pressed last may be half hidden.
+    useEffect(() => {
+        follow()
+        return () => cancelAnimationFrame(showing.current)
+    }, [modality])
 
     return (
         <View style={{ flexDirection: "row", flexGrow: height === undefined ? 1 : 0, flexShrink: 1, height, ...style }}>
@@ -81,7 +87,7 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
                 horizontalScrollerVisibility="Hidden"
                 verticalScrollerVisibility="Hidden"
                 mouseWheelScrollSize={6}
-                onFocusIn={onFocusIn}
+                onFocusIn={follow}
                 onGeometryChanged={(e) => { const h = e.newRect.height; if (e.target === e.currentTarget) setRange((now) => now.view === h ? now : { ...now, view: h }) }}
                 style={{ flexGrow: 1, flexShrink: 1 }}
             >
