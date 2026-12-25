@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ScrollView, View, type ViewStyle } from "onejs-react"
+import { getFocusedElement, isWithin } from "../../foundation/focus/focusUtils"
+import { getModality } from "../../foundation/focus/focusVisible"
 import { Art, HOST_CLASS, moveElement, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { useScreen } from "../screen"
-import { thumbOf } from "./thumb"
+import { scrollToShow, thumbOf } from "./thumb"
 
 export interface ScrollAreaProps {
     height?: number
@@ -13,7 +15,10 @@ export interface ScrollAreaProps {
     children?: ReactNode
 }
 
-/** Content that scrolls, with the theme's own scrollbar: wheel, touch, and a thumb to drag. */
+/** Kept in view beyond the part with the focus. Unity moves the focus only to a part that shows, so the next one has to peek in. */
+const PEEK = 24
+
+/** Content that scrolls, with the theme's own scrollbar: wheel, touch, a thumb to drag, and the focus of keys and gamepads, which it follows. */
 export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProps) {
     const { metrics } = useArt()
     const { scale } = useScreen()
@@ -52,6 +57,23 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         },
     })
 
+    // Not for a pointer: the part would move away under the press.
+    const showing = useRef(0)
+    const showFocused = () => {
+        const focused = getModality() === "keyboard" ? getFocusedElement() : null
+        if (!focused || !isWithin(view.current, focused)) return
+        const part = focused.worldBound
+        const seen = view.current.worldBound
+        const by = scrollToShow((part.y - seen.y) / scale, part.height / scale, seen.height / scale, PEEK)
+        if (by !== 0) view.current.verticalScroller.value += by
+    }
+    // The panel names the new part only once the event is over, so it is read on the next frame.
+    const onFocusIn = () => {
+        cancelAnimationFrame(showing.current)
+        showing.current = requestAnimationFrame(showFocused)
+    }
+    useEffect(() => () => cancelAnimationFrame(showing.current), [])
+
     return (
         <View style={{ flexDirection: "row", flexGrow: height === undefined ? 1 : 0, flexShrink: 1, height, ...style }}>
             <ScrollView
@@ -59,6 +81,7 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
                 horizontalScrollerVisibility="Hidden"
                 verticalScrollerVisibility="Hidden"
                 mouseWheelScrollSize={6}
+                onFocusIn={onFocusIn}
                 onGeometryChanged={(e) => { const h = e.newRect.height; if (e.target === e.currentTarget) setRange((now) => now.view === h ? now : { ...now, view: h }) }}
                 style={{ flexGrow: 1, flexShrink: 1 }}
             >

@@ -11,6 +11,14 @@ import { Say } from "./Say"
 import { stepTo } from "./step"
 import styles from "./controls.module.uss"
 
+/** Left and right change the value of a control that has the focus; up and down go on to the next one. */
+const sideways = (go: (way: 1 | -1) => void) => (e: NavigationEventData) => {
+    if (e.direction !== "left" && e.direction !== "right") return
+    e.preventDefault()
+    e.stopPropagation()
+    go(e.direction === "right" ? 1 : -1)
+}
+
 interface CheckProps {
     value: boolean
     onChange?: (value: boolean) => void
@@ -111,13 +119,7 @@ export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled 
             className={HOST_CLASS}
             {...(disabled ? null : drag)}
             onPointerDown={disabled ? undefined : (e) => { drag.onPointerDown(e); fromPointer(e) }}
-            onNavigationMove={disabled ? undefined : (e: NavigationEventData) => {
-                const way = e.direction === "right" ? 1 : e.direction === "left" ? -1 : 0
-                if (way === 0) return
-                e.preventDefault()
-                e.stopPropagation()
-                set(value + way * Math.max(step, (max - min) / 20))
-            }}
+            onNavigationMove={disabled ? undefined : sideways((way) => set(value + way * Math.max(step, (max - min) / 20)))}
             style={{ width, height: Math.max(thumb, 28), justifyContent: "center", flexShrink: 0, opacity: disabled ? 0.5 : 1, ...style }}
         >
             <View pickingMode="Ignore" style={{ height: rail }}>
@@ -188,13 +190,7 @@ export function Choice<T extends string>({ value, options, onChange, width = 280
         <View
             focusable={!disabled}
             className={cx(HOST_CLASS, styles.choice)}
-            onNavigationMove={(e: NavigationEventData) => {
-                const way = e.direction === "right" ? 1 : e.direction === "left" ? -1 : 0
-                if (way === 0) return
-                e.preventDefault()
-                e.stopPropagation()
-                go(way)
-            }}
+            onNavigationMove={sideways(go)}
             style={{ width, ...style }}
         >
             {arrow(-1)}
@@ -210,19 +206,27 @@ export function Choice<T extends string>({ value, options, onChange, width = 280
 
 export interface StepperProps { value: number; min?: number; max?: number; onChange: (value: number) => void; style?: ViewStyle }
 
-/** How many: minus, the number, plus. */
+/** Room for a Stepper's number. */
+const COUNT = 52
+
+/** How many: minus, the number, plus. One stop for the focus: left and right change the number, so a gamepad never stands on a button that has just turned off. */
 export function Stepper({ value, min = 0, max = 99, onChange, style }: StepperProps) {
     const { metrics: { buttonSm: side } } = useArt()
-    const button = (way: 1 | -1) => (
-        <Press art="iconButton" disabled={way > 0 ? value >= max : value <= min} onClick={() => onChange(stepTo(value + way, min, max, 1))} style={{ width: side, height: side }}>
-            <Icon name={way > 0 ? "plus" : "minus"} size={side * 0.5} tone="onButton" />
-        </Press>
-    )
+    const go = (way: 1 | -1) => { const to = stepTo(value + way, min, max, 1); if (to !== value) onChange(to) }
+    const button = (way: 1 | -1) => {
+        const off = way > 0 ? value >= max : value <= min
+        return (
+            <Press art="iconButton" focusable={false} disabled={off} onClick={() => go(way)} style={{ width: side, height: side }}>
+                <Icon name={way > 0 ? "plus" : "minus"} size={side * 0.5} tone={off ? "muted" : "onButton"} />
+            </Press>
+        )
+    }
     return (
-        <View style={{ flexDirection: "row", alignItems: "center", ...style }}>
+        <View focusable className={HOST_CLASS} onNavigationMove={sideways(go)} style={{ flexDirection: "row", alignItems: "center", width: side * 2 + COUNT, flexShrink: 0, ...style }}>
             {button(-1)}
-            <Say as="number" align="center" style={{ width: 52 }}>{value}</Say>
+            <Say as="number" align="center" style={{ width: COUNT }}>{value}</Say>
             {button(1)}
+            <FocusRing />
         </View>
     )
 }

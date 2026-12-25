@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { thumbOf } from "./thumb.ts"
+import { scrollToShow, thumbOf } from "./thumb.ts"
 
 test("no thumb when everything fits", () => assert.equal(thumbOf(0, 300, 300), null))
 
@@ -14,4 +14,16 @@ test("a very long list still has a thumb to hold", () => {
     const thumb = thumbOf(99700, 300, 100000)!
     assert.equal(thumb.length, 32)
     assert.equal(thumb.at, 268)
+})
+
+test("a part in view is left where it is", () => assert.equal(scrollToShow(100, 48, 400, 24), 0))
+
+test("a part past an end comes in with room beyond it", () => {
+    assert.equal(scrollToShow(380, 48, 400, 24), 52)
+    assert.equal(scrollToShow(-10, 48, 400, 24), -34)
+})
+
+test("a part as tall as the view, or taller, shows its top", () => {
+    assert.equal(scrollToShow(30, 400, 400, 24), 30)
+    assert.equal(scrollToShow(30, 600, 400, 24), 30)
 })
