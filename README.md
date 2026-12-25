@@ -6,6 +6,8 @@ Themeable React component library for [OneJS v3](https://onejs.com). Built for *
 import { ThemeProvider, Card, Heading, Button, darkTheme } from "onejs-ui"
 ```
 
+**Building a screen, or having an agent build one?** Read [docs/agents.md](docs/agents.md) and [docs/api/kit.md](docs/api/kit.md): every part with its props, and what the runtime does. The source needs no reading.
+
 ## Highlights
 
 - **~20 components**: layout, typography, form controls, and overlays.
@@ -162,6 +164,7 @@ Open `Select` and `DropdownMenu` menus take Arrow, Home, End, Enter and Escape (
 npm run typecheck   # strict, and as an OJPlay cart compiles it
 npm test            # node --test over src/**/*.test.ts
 npm run lint        # ESLint
+npm run docs        # writes docs/api from the source; npm test fails when it is out of date
 ```
 
 ## Design principles
