@@ -106,6 +106,7 @@ Written from the source by `scripts/api.mjs`: change the source, not this page. 
     options: readonly { value: T; label: string; disabled?: boolean }[]
     onChange: (value: T) => void
     row?: boolean  // Default false.
+    buttons?: boolean  // Draw them as buttons side by side, the chosen one filled in, in place of round boxes with words. Default false.
     disabled?: boolean
     style?: ViewStyle
 
@@ -254,7 +255,7 @@ Written from the source by `scripts/api.mjs`: change the source, not this page. 
     kind?: "raised" | "inset" | "plain"  // `raised` is a frame of its own, `inset` is sunk into what it is in, `plain` only spaces its content. Default "raised".
     children?: ReactNode
 
-// Asks before something that matters.
+// Asks before something that matters. The focus starts on No, and goes back to where it was.
 <Confirm>
     open: boolean
     title: string
@@ -276,7 +277,7 @@ Written from the source by `scripts/api.mjs`: change the source, not this page. 
 // Something over the whole screen, with the rest dimmed. Focus stays in it until it closes.
 <Popup>
     open: boolean
-    onClose?: () => void  // Escape, and a press outside. Leave it out for one that must be answered.
+    onClose?: () => void  // Escape, a gamepad's East button, and a press outside. Leave it out for one that must be answered.
     children?: ReactNode
 
 // Anything a player can press: it draws one piece in all its states, answers mouse, touch, Enter, Space and gamepad South, and shows the focus ring.
@@ -392,6 +393,13 @@ Written from the source by `scripts/api.mjs`: change the source, not this page. 
 <ItemDrop>
     place: string
     children?: ReactNode
+    style?: ViewStyle
+
+// An item's picture in the frame of its rarity, to look at and not to press: beside a name, in a row, large on a page.
+<ItemFrame>
+    item: ItemLook
+    size?: number
+    faint?: boolean  // Fainter, for something the player can't have now. Default false.
     style?: ViewStyle
 
 // A bag: slots in rows. The arrow keys and a gamepad's stick move between them.

@@ -26,6 +26,7 @@ getRegisteredThemes(): string[]
     disabled?: boolean  // Default false.
     tint?: string  // Multiplies the picture's color, for one gray picture in many colors.
     round?: number  // Corner radius when it is drawn flat, for round and pill shaped parts.
+    shades?: boolean  // For a part that is pressed: while it is held, a theme with no held picture of it shows its resting picture darker. Default false.
     style?: ViewStyle  // Added to every layer.
 
 // The keyboard and gamepad ring. Last inside an element with `HOST_CLASS`.
