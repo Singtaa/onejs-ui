@@ -6,6 +6,7 @@
   "types": "src/index.ts",
   "files": [
     "src",
+    "docs",
     "!src/**/*.module.uss.d.ts"
   ],
   "keywords": [
@@ -25,8 +26,9 @@
   "license": "MIT",
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.loose.json",
-    "test": "node --test --experimental-strip-types \"src/**/*.test.ts\"",
-    "lint": "eslint ."
+    "test": "node scripts/api.mjs --check && node --test --experimental-strip-types \"src/**/*.test.ts\"",
+    "lint": "eslint .",
+    "docs": "node scripts/api.mjs"
   },
   "peerDependencies": {
     "onejs-react": ">=0.4.5",
