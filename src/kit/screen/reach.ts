@@ -34,8 +34,9 @@ export function wentOn(from: Box, to: Box, way: Way): boolean {
  * next line of them, whichever it is, and there to the one least far aside.
  * Left and right go to the nearest, where a unit above or below counts for two
  * beside, so that what is nearly level wins over a nearer column far below. They
- * leave out what lies more above or below than beside, or a step to the left
- * would end up in the tabs. -1 when there is none.
+ * leave out what lies more above or below than beside, and what is further off
+ * their line than the larger of the two is high, or a step to the left out of a
+ * bag would end up in the tabs. -1 when there is none.
  */
 function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
     const a = turned(from, way)
@@ -44,7 +45,8 @@ function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
         const b = turned(box, way)
         const along = b.near - a.far
         const aside = Math.max(0, b.from - a.to, a.from - b.to)
-        return along < -TOUCH || level && aside > along ? [] : [{ index, along, aside, near: b.near, far: b.far }]
+        const offLine = level && (aside > along || aside > Math.max(a.to - a.from, b.to - b.from))
+        return along < -TOUCH || offLine ? [] : [{ index, along, aside, near: b.near, far: b.far }]
     })
     if (ahead.length === 0) return -1
     if (level) return ahead.reduce((best, one) => one.along + 2 * one.aside < best.along + 2 * best.aside ? one : best).index

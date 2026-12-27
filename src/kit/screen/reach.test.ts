@@ -23,6 +23,19 @@ test("left does not climb into the tabs, and does reach a part a little lower", 
     assert.equal(nextAside(slot, [box(200, 0), box(100, 380)], "left"), 1)
 })
 
+test("left from a bag's first column does not climb into the tabs above, and neither does right from a button", () => {
+    // The boxes of the themes' pages: the tabs, and the bag's own two.
+    const tabs = [40, 221, 402, 583, 763, 944].map((x) => box(x, 40, 176, 50))
+    const own = [box(552, 172, 142, 50), box(699, 178, 142, 44)]
+    for (const y of [250, 323, 396, 469]) assert.equal(nextAside(box(592, y, 64, 64), [...tabs, ...own], "left"), -1)
+    assert.equal(nextAside(own[0], tabs, "left"), -1)
+    for (const button of [box(388, 204, 65, 30), box(438, 253, 79, 41), box(467, 311, 109, 56)]) assert.equal(nextAside(button, tabs, "right"), -1)
+})
+
+test("right from a bag's last slot reaches the slots beside it, half a row lower", () => {
+    assert.equal(nextAside(box(884, 469, 64, 64), [box(1400, 332, 94, 94)], "right"), 0)
+})
+
 test("right goes to the slider that is nearly level, and not to a nearer column far below", () => {
     // The boxes of the themes' page of controls: a red button, a radio button, the slider.
     const danger = box(314, 222, 118, 48)

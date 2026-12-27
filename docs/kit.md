@@ -66,7 +66,7 @@ Hover, press and focus are layers that USS shows and hides, so they cost no Reac
 
 ## Keys and gamepad
 
-Arrow keys and a gamepad's stick move the focus, and there is nothing to set. Unity looks for the next control straight ahead only, along a strip as wide as the control, and goes round to the strip's other end when that is empty. Inside a `GameScreen` a step that finds nothing ahead goes to the nearest control that lies aside, in the same window first, so a page's controls can be reached from a tab at the far right. Left and right only go to what lies more beside than above or below, and what is nearly level comes first. They stop at the end of a line: only up and down go round. Inside a `Popup` the focus stays in it.
+Arrow keys and a gamepad's stick move the focus, and there is nothing to set. Unity looks for the next control straight ahead only, along a strip as wide as the control, and goes round to the strip's other end when that is empty. Inside a `GameScreen` a step that finds nothing ahead goes to the nearest control that lies aside, in the same window first, so a page's controls can be reached from a tab at the far right. Left and right only go to what is nearly level: no further off the line than a control is high. They stop at the end of a line: only up and down go round. Inside a `Popup` the focus stays in it.
 
 `Range`, `Choice` and `Stepper` use left and right for their value. A part of your own that uses a step calls `preventDefault()` on the event, and leaves it alone when `defaultPrevented` is already set.
 
