@@ -144,7 +144,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
             // A popup keeps the focus in it.
             let within = inner.current
             if (isWithin(popup, from)) for (within = from; !isSameElement(within.parent, popup);) within = within.parent
-            const parts = reachable(within, from, (part) => isSameElement(part, popup) || isSameElement(part, drag))
+            const parts = reachable(within, from, isSameElement, (part) => isSameElement(part, popup) || isSameElement(part, drag))
             const next = stepAside(at, parts, way) ?? (goesRound(way) ? null : from)
             if (next) focusElement(next)
         })

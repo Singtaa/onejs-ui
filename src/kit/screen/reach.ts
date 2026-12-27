@@ -1,4 +1,3 @@
-import { isSameElement } from "../../foundation/focus/focusUtils.ts"
 import type { Box } from "./place"
 
 export type Way = "up" | "down" | "left" | "right"
@@ -66,12 +65,12 @@ export interface Reachable {
 /**
  * What can take the focus under `root` and shows on the screen. It asks Unity
  * about every element there, so it is for a step that led nowhere and not for
- * every step.
+ * every step. `same` says whether two proxies are one element.
  */
-export function reachable(root: any, from: any, leaveOut: (element: any) => boolean): Reachable[] {
+export function reachable(root: any, from: any, same: (a: any, b: any) => boolean, leaveOut: (element: any) => boolean): Reachable[] {
     const found: Reachable[] = []
     const round: any[] = []
-    for (let one = from; one && !isSameElement(one, root); one = one.parent) round.unshift(one)
+    for (let one = from; one && !same(one, root); one = one.parent) round.unshift(one)
     const look = (element: any, seen: Box, shared: number) => {
         if (!element || leaveOut(element) || element.enabledSelf === false) return
         const { x, y, width, height } = element.worldBound
@@ -88,7 +87,7 @@ export function reachable(root: any, from: any, leaveOut: (element: any) => bool
         const count = element.childCount ?? 0
         for (let i = 0; i < count; i++) {
             const child = element[i]
-            look(child, scrolls ? part : seen, round.length > shared && isSameElement(child, round[shared]) ? shared + 1 : shared)
+            look(child, scrolls ? part : seen, round.length > shared && same(child, round[shared]) ? shared + 1 : shared)
         }
     }
     const { x, y, width, height } = root.worldBound

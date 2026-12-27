@@ -63,7 +63,7 @@ test("only what shows, is on and is not in a layer that is left out can be reach
         // A part may stick out of the one it is in.
         element(box(0, 0, 0, 0), {}, [element(box(300, 300), can)]),
     ])
-    assert.deepEqual(reachable(root, null, (one) => one === layer).map((one) => one.box), [box(0, 0), box(0, 160), box(300, 300)])
+    assert.deepEqual(reachable(root, null, Object.is, (one) => one === layer).map((one) => one.box), [box(0, 0), box(0, 160), box(300, 300)])
 })
 
 test("a tab leads to its own page, though the panel beside it is nearer", () => {
@@ -75,8 +75,8 @@ test("a tab leads to its own page, though the panel beside it is nearer", () => 
     const root = element(box(0, 0, 1000, 600), {}, [element(box(0, 0, 400, 600), {}, [beside]), book])
     for (const parent of [root, book]) for (let i = 0; i < (parent as any).childCount; i++) (parent as any)[i].parent = parent
     ;(tab as any).parent = (book as any)[0]
-    const parts = reachable(root, tab, () => false)
+    const parts = reachable(root, tab, Object.is, () => false)
     assert.equal(stepAside(box(900, 0), parts, "down"), inPage)
     // Nothing else is in the book on that side, so it goes on to the next group.
-    assert.equal(stepAside(box(500, 200), reachable(root, inPage, () => false).filter((part) => part.element !== tab), "up"), beside)
+    assert.equal(stepAside(box(500, 200), reachable(root, inPage, Object.is, () => false).filter((part) => part.element !== tab), "up"), beside)
 })
