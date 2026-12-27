@@ -143,8 +143,7 @@
     background-color: var(--ojs-overlay-hover);
 }
 
-.pressed > .shades,
-.pressed > .inner > .shades {
+.pressed > .shades {
     opacity: 0.8;
 }
 

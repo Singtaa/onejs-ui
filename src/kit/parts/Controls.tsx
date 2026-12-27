@@ -146,7 +146,7 @@ export function Range({ value, min = 0, max = 100, step = 1, onChange, disabled 
                 <Art name="rail" round={rail / 2} />
                 <View pickingMode="Ignore" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: thumb / 2 + run * part }}><Art name="railFill" round={rail / 2} /></View>
             </View>
-            <View pickingMode="Ignore" className={INNER_CLASS} style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" disabled={disabled} round={thumb / 2} shades /></View>
+            <View pickingMode="Ignore" className={INNER_CLASS} style={{ position: "absolute", left: run * part, width: thumb, height: thumb }}><Art name="thumb" disabled={disabled} round={thumb / 2} /></View>
             <FocusRing />
         </View>
     )
