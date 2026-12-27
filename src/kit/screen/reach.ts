@@ -30,10 +30,12 @@ export function wentOn(from: Box, to: Box, way: Way): boolean {
 }
 
 /**
- * The control to go to when nothing lies straight ahead: of the next line of
- * them in that direction, the one least far aside. Up and down reach any line.
- * Left and right only go to what lies more beside than above or below, or a
- * step to the left would end up in the tabs. -1 when there is none.
+ * The control to go to when nothing lies straight ahead. Up and down go to the
+ * next line of them, whichever it is, and there to the one least far aside.
+ * Left and right go to the nearest, where a unit above or below counts for two
+ * beside, so that what is nearly level wins over a nearer column far below. They
+ * leave out what lies more above or below than beside, or a step to the left
+ * would end up in the tabs. -1 when there is none.
  */
 function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
     const a = turned(from, way)
@@ -42,9 +44,10 @@ function nextAside(from: Box, boxes: readonly Box[], way: Way): number {
         const b = turned(box, way)
         const along = b.near - a.far
         const aside = Math.max(0, b.from - a.to, a.from - b.to)
-        return along < -TOUCH || level && aside > along ? [] : [{ index, aside, near: b.near, far: b.far }]
+        return along < -TOUCH || level && aside > along ? [] : [{ index, along, aside, near: b.near, far: b.far }]
     })
     if (ahead.length === 0) return -1
+    if (level) return ahead.reduce((best, one) => one.along + 2 * one.aside < best.along + 2 * best.aside ? one : best).index
     const first = ahead.reduce((best, one) => one.near < best.near ? one : best)
     return ahead.filter((one) => one.near < first.far - TOUCH).reduce((best, one) => one.aside < best.aside ? one : best).index
 }

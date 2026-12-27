@@ -23,6 +23,20 @@ test("left does not climb into the tabs, and does reach a part a little lower", 
     assert.equal(nextAside(slot, [box(200, 0), box(100, 380)], "left"), 1)
 })
 
+test("right goes to the slider that is nearly level, and not to a nearer column far below", () => {
+    // The boxes of the themes' page of controls: a red button, a radio button, the slider.
+    const danger = box(314, 222, 118, 48)
+    assert.equal(nextAside(danger, [box(970, 727, 28, 28), box(1048, 188, 240, 28)], "right"), 1)
+})
+
+test("the last tab leads to the window's close button beside it, and that one back", () => {
+    const tab = box(944, 40, 176, 50)
+    const close = box(1284, 106, 44, 44)
+    const slider = box(1048, 188, 240, 28)
+    assert.equal(nextAside(tab, [slider, close], "right"), 1)
+    assert.equal(nextAside(close, [box(333, 284, 128, 60), tab], "left"), 1)
+})
+
 test("nothing ahead is nothing", () => {
     assert.equal(nextAside(box(0, 500), [box(0, 0), box(300, 480)], "down"), -1)
     assert.equal(nextAside(box(0, 0), [], "right"), -1)
