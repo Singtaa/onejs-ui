@@ -3,7 +3,7 @@ import { Portal, View, type NavigationEventData, type PointerEventData, type Vie
 import { focusElement, getFocusedElement, isSameElement, isWithin } from "../../foundation/focus"
 import { Appear, QUIET_CLASS, useArt } from "../art"
 import { fitScreen, placeTip, type Box, type TipPlace } from "./place"
-import { isWay, reachable, stepAside, wentOn } from "./reach"
+import { goesRound, isWay, reachable, stepAside, wentOn } from "./reach"
 import { thousands } from "../../utils/thousands"
 
 export interface ScreenSpace {
@@ -130,6 +130,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
     const wake = () => { pointed.byKeys = true; if (quiet) setQuiet(false) }
     // Unity looks for the next control straight ahead only. When none is there, this goes to one that lies aside.
     // It looks after Unity has, so it changes no step Unity takes, nor one a part has used for itself.
+    // A step to the left or right that Unity took round to the other end is taken back.
     const step = (e: NavigationEventData) => {
         wake()
         const way = e.direction
@@ -144,7 +145,7 @@ export function GameScreen({ fit = false, wide, words, style, children }: GameSc
             let within = inner.current
             if (isWithin(popup, from)) for (within = from; !isSameElement(within.parent, popup);) within = within.parent
             const parts = reachable(within, from, (part) => isSameElement(part, popup) || isSameElement(part, drag))
-            const next = stepAside(at, parts, way)
+            const next = stepAside(at, parts, way) ?? (goesRound(way) ? null : from)
             if (next) focusElement(next)
         })
     }

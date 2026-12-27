@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { reachable, stepAside, wentOn, type Way } from "./reach.ts"
+import { goesRound, reachable, stepAside, wentOn, type Way } from "./reach.ts"
 import type { Box } from "./place.ts"
 
 /** The place in the list of what a step leads to, with everything in one group. */
@@ -35,6 +35,13 @@ test("a step Unity took stands; one round to the other end, or none, does not", 
     assert.equal(wentOn(from, from, "down"), false)
     assert.equal(wentOn(from, box(0, 200), "up"), true)
     assert.equal(wentOn(from, box(500, 300), "left"), false)
+})
+
+test("left from the left of two answers finds nothing and does not go round, and a menu does", () => {
+    const [no, yes] = [box(760, 590, 200), box(980, 590, 200)]
+    assert.equal(wentOn(no, yes, "left"), false)
+    assert.equal(nextAside(no, [no, yes], "left"), -1)
+    assert.deepEqual((["up", "down", "left", "right"] as const).map(goesRound), [true, true, false, false])
 })
 
 test("a focus the game moved out of the strip is left alone", () => {

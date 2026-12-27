@@ -4,6 +4,9 @@ import type { Box } from "./place"
 export type Way = "up" | "down" | "left" | "right"
 export const isWay = (way: string | undefined): way is Way => way === "up" || way === "down" || way === "left" || way === "right"
 
+/** Whether a step may go on at the other end when nothing lies ahead: down a menu and back to its top, but not from the left of two answers to the right one. */
+export const goesRound = (way: Way) => way === "up" || way === "down"
+
 /** A box as distances along the way, and across it. */
 function turned({ x, y, width, height }: Box, way: Way) {
     if (way === "down") return { near: y, far: y + height, from: x, to: x + width }
