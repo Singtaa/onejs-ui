@@ -62,7 +62,7 @@ Every part a player can press has the same ones.
 | selected | the accent rim |
 | disabled | gray, no hover, still readable |
 
-Hover, press and focus are layers that USS shows and hides, so they cost no React render. A theme with no `down` picture of a part shows its other picture darker while it is held. A slider's thumb keeps its look, since it answers by moving.
+Hover, press and focus are layers that USS shows and hides, so they cost no React render. A theme with no `down` picture of a part shows its resting picture a little darker while it is held. A slider's thumb keeps its look, since it answers by moving.
 
 ## Keys and gamepad
 

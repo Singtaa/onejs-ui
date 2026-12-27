@@ -35,14 +35,14 @@ export interface ArtProps {
     tint?: string
     /** Corner radius when it is drawn flat, for round and pill shaped parts. */
     round?: number
-    /** For a part that is pressed: while it is held, a theme with no held picture of it shows its other picture darker. */
+    /** For a part that is pressed: while it is held, a theme with no held picture of it shows its resting picture darker. */
     shades?: boolean
     /** Added to every layer. */
     style?: ViewStyle
 }
 
-/** What a held part's picture is multiplied with when the theme has none of it held. */
-const HELD = "#d0d0d0"
+/** What a held part's resting picture is multiplied with when the theme has none of it held. Darker than this, white parts look switched off. */
+const HELD = "#dcdcdc"
 
 /**
  * One piece of the theme, filling the element it is in, behind what comes after
@@ -68,7 +68,8 @@ export function Art({ name, on = false, disabled = false, tint, round, shades = 
     const answers = !disabled && !(on && piece.on !== undefined)
     const drawn = answers ? art.picture(piece.down) : undefined
     const shaded = answers && shades && drawn === undefined
-    const down = shaded ? over ?? rest : drawn
+    // Not the hovered picture: its glow would turn into a gray edge.
+    const down = shaded ? rest : drawn
     const grayed = disabled && piece.off === undefined
     return (
         <>
