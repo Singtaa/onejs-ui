@@ -4,7 +4,7 @@ import { getFocusedElement, isWithin, useFocusVisible } from "../../foundation/f
 import { Art, HOST_CLASS, moveElement, useArt } from "../art"
 import { usePointerDrag } from "../drag"
 import { useScreen } from "../screen"
-import { scrollToShow, thumbOf } from "./thumb"
+import { scrolledBy, scrollToShow, thumbOf } from "./thumb"
 
 export interface ScrollAreaProps {
     height?: number
@@ -48,12 +48,16 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         return () => cancelAnimationFrame(frame)
     }, [scrolls, range])
 
+    const scrollBy = (by: number) => {
+        const { view: seen, content } = live.current
+        const scroller = view.current?.verticalScroller
+        if (!scroller) return
+        const to = scrolledBy(scroller.value, by, seen, content)
+        if (to !== scroller.value) scroller.value = to
+    }
+
     const drag = usePointerDrag(thumb, {
-        onMove: (_dx, dy) => {
-            const { view: seen, content } = live.current
-            const scroller = view.current?.verticalScroller
-            if (scroller) scroller.value += dy / scale * (content / seen)
-        },
+        onMove: (_dx, dy) => scrollBy(dy / scale * (live.current.content / live.current.view)),
     })
 
     // Not for a pointer: the part would move away under the press.
@@ -66,8 +70,7 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
         if (!focused || !isWithin(view.current, focused)) return
         const part = focused.worldBound
         const seen = view.current.worldBound
-        const by = scrollToShow((part.y - seen.y) / scale, part.height / scale, seen.height / scale, PEEK)
-        if (by !== 0) view.current.verticalScroller.value += by
+        scrollBy(scrollToShow((part.y - seen.y) / scale, part.height / scale, seen.height / scale, PEEK))
     }
     // The panel names the new part only once the event is over, so it is read on the next frame.
     const follow = () => {

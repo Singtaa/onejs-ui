@@ -68,7 +68,7 @@ focusElement(el: VisualElement | null | undefined): void
 // Focus the first focusable descendant of `root`. Returns true if one was focused.
 focusFirstIn(root: any): boolean
 
-// Depth-first search for the first focusable descendant of `root` (excluding `root` itself). Crosses the bridge per element, so intended for one-shot use (autofocus on open), not per-frame.
+// Depth-first search for the first focusable descendant of `root` (excluding `root` itself). A disabled one is passed over: it cannot hold the focus. Crosses the bridge per element, so intended for one-shot use (autofocus on open), not per-frame.
 findFirstFocusable(root: any): VisualElement | null
 
 // Whether two element proxies refer to the same underlying VisualElement.

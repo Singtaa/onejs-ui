@@ -33,12 +33,13 @@ export function Shop<T extends ItemLook>({ items, have, onBuy, buy, columns = 2,
     const { metrics } = useArt()
     const [width, setWidth] = useState(0)
     const [chosen, setChosen] = useState<number | null>(null)
+    const list = useRef<any>(null)
     // With less room than this for the words, the main number moves under the name.
     const narrow = (width - (columns - 1) * metrics.slotGap) / columns < metrics.slot + 226
     const lines = Array.from({ length: Math.ceil(items.length / columns) }, (_, row) => items.slice(row * columns, (row + 1) * columns))
     return (
         <ScrollArea style={style}>
-            <View onGeometryChanged={(e) => { const across = e.newRect.width; if (e.target === e.currentTarget) setWidth(across) }} style={{ visibility: width > 0 ? "visible" : "hidden" }}>
+            <View ref={list} onGeometryChanged={(e) => { const across = e.newRect.width; if (e.target === e.currentTarget) setWidth(across) }} style={{ visibility: width > 0 ? "visible" : "hidden" }}>
                 {lines.map((line, row) => (
                     <View key={row} style={{ flexDirection: "row", marginTop: row === 0 ? 0 : metrics.slotGap }}>
                         {Array.from({ length: columns }, (_, column) => {
@@ -47,7 +48,7 @@ export function Shop<T extends ItemLook>({ items, have, onBuy, buy, columns = 2,
                             const at = row * columns + column
                             return item === undefined
                                 ? <View key={column} style={{ flexGrow: 1, flexBasis: 0, padding: CARD_PAD, marginLeft: gap }} />
-                                : <ShopCard key={column} item={item} have={have} narrow={narrow} priceAt={priceAt} closed={closed?.(item)} buy={buy} chosen={chosen === at} onChoose={() => setChosen(at)} onBuy={() => onBuy(item, at)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
+                                : <ShopCard key={column} item={item} have={have} narrow={narrow} priceAt={priceAt} closed={closed?.(item)} buy={buy} chosen={chosen === at} onChoose={() => setChosen(at)} onBuy={() => onBuy(item, at)} onClosed={() => focusFirstIn(list.current)} style={{ flexGrow: 1, flexBasis: 0, marginLeft: gap }} />
                         })}
                     </View>
                 ))}
@@ -69,10 +70,12 @@ interface ShopCardProps {
     chosen: boolean
     onChoose: () => void
     onBuy: () => string | void
+    /** The row can no longer take the focus it had. */
+    onClosed: () => void
     style?: ViewStyle
 }
 
-function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, onBuy, style }: ShopCardProps) {
+function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, onBuy, onClosed, style }: ShopCardProps) {
     const { metrics } = useArt()
     const words = useWords()
     const [refused, setRefused] = useState<string | null>(null)
@@ -100,11 +103,11 @@ function ShopCard({ item, have, narrow, priceAt, closed, buy, chosen, onChoose, 
         if (buy === undefined || price > have) purchase()
         else if (ready && byKeys.current) focusElement(button.current)
     }
-    // With keys the focus goes on to the button, and back to the row when the money runs out.
+    // With keys the focus goes on to the button, and back to the row when the money runs out. A row that has closed takes none: then the first one that does.
     const wasReady = useRef(false)
     useEffect(() => {
         if (byKeys.current && ready) focusElement(button.current)
-        else if (byKeys.current && wasReady.current && chosen) focusFirstIn(row.current)
+        else if (byKeys.current && wasReady.current && chosen && !focusFirstIn(row.current)) onClosed()
         wasReady.current = ready
     }, [ready, chosen])
     const main = item.stats?.find((stat) => stat.value !== 0)

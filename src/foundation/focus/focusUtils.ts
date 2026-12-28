@@ -47,7 +47,8 @@ export function isWithin(root: any, el: any): boolean {
 
 /**
  * Depth-first search for the first focusable descendant of `root` (excluding
- * `root` itself). Crosses the bridge per element, so intended for one-shot use
+ * `root` itself). A disabled one is passed over: it cannot hold the focus.
+ * Crosses the bridge per element, so intended for one-shot use
  * (autofocus on open), not per-frame.
  */
 export function findFirstFocusable(root: any): VisualElement | null {
@@ -56,7 +57,7 @@ export function findFirstFocusable(root: any): VisualElement | null {
   while (stack.length > 0) {
     const el = stack.shift()
     try {
-      if (el !== root && el.focusable) return el as VisualElement
+      if (el !== root && el.focusable && el.enabledInHierarchy !== false) return el as VisualElement
     } catch {
       continue
     }

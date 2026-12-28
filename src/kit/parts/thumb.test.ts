@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { scrollToShow, thumbOf } from "./thumb.ts"
+import { scrolledBy, scrollToShow, thumbOf } from "./thumb.ts"
 
 test("no thumb when everything fits", () => assert.equal(thumbOf(0, 300, 300), null))
 
@@ -26,4 +26,16 @@ test("a part past an end comes in with room beyond it", () => {
 test("a part as tall as the view, or taller, shows its top", () => {
     assert.equal(scrollToShow(30, 400, 400, 24), 30)
     assert.equal(scrollToShow(30, 600, 400, 24), 30)
+})
+
+test("a list that fits stays at its top when the focus lands near its edge", () => {
+    const by = scrollToShow(8, 72, 757, 24)
+    assert.equal(by, -16)
+    assert.equal(scrolledBy(0, by, 757, 255), 0)
+})
+
+test("a scroll stops at both ends", () => {
+    assert.equal(scrolledBy(10, -34, 400, 1000), 0)
+    assert.equal(scrolledBy(580, 52, 400, 1000), 600)
+    assert.equal(scrolledBy(100, 52, 400, 1000), 152)
 })
