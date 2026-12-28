@@ -31,7 +31,7 @@ import { ThemeProvider, Card, Heading, Button, darkTheme } from "onejs-ui"
 npm install onejs-ui
 ```
 
-onejs-ui's styles are CSS Modules (`.module.uss`), so your esbuild needs onejs-unity's `ussModulesPlugin` (the OneJS scaffold's `esbuild.config.mjs` already has it). Build once before type-checking: the plugin writes the `.module.uss.d.ts` files TypeScript reads. Outside a OneJS project, TypeScript also needs the runtime globals the scaffold's `types/global.d.ts` declares (`__root`, `__eventAPI`, `console`, the timers and more): copy that file.
+onejs-ui's styles are CSS Modules (`.module.uss`), so your esbuild needs onejs-unity's `ussModulesPlugin` (the OneJS scaffold's `esbuild.config.mjs` already has it). Build once before type-checking: the plugin writes the `.module.uss.d.ts` files TypeScript reads. Outside a OneJS project, add `"onejs-unity/globals"` to `compilerOptions.types` in `tsconfig.json` for the runtime globals.
 
 ## Quickstart
 
