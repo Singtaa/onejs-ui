@@ -19,9 +19,12 @@ export function scrollToShow(top: number, height: number, view: number, room: nu
 
 /**
  * Where a scroll ends up after moving `by`: never past either end, and at the
- * top when everything fits. Unity's scroller cannot be trusted with that: its
- * end is negative while everything fits, and any value below zero jumps there.
+ * top when everything fits. Unity's scroller cannot be trusted with that. Its
+ * end is negative while everything fits, so it takes values below zero, and it
+ * turns one that is not a number, such as the place of a part with no layout
+ * yet, into the lowest it allows: the list falls to the foot of its page.
  */
 export function scrolledBy(offset: number, by: number, view: number, content: number): number {
-    return Math.min(Math.max(0, content - view), Math.max(0, offset + by))
+    const to = Math.min(Math.max(0, content - view), Math.max(0, offset + by))
+    return Number.isFinite(to) ? to : offset
 }

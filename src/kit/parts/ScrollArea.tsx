@@ -65,17 +65,22 @@ export function ScrollArea({ height, gap = 10, style, children }: ScrollAreaProp
     const byKeys = useRef(true)
     byKeys.current = modality === "keyboard"
     const showing = useRef(0)
-    const showFocused = () => {
+    const showFocused = (tries = 5) => {
         const focused = byKeys.current ? getFocusedElement() : null
         if (!focused || !isWithin(view.current, focused)) return
         const part = focused.worldBound
+        // A part that has just come in takes the focus before it has a place.
+        if (!(part.height > 0)) {
+            if (tries > 0) showing.current = requestAnimationFrame(() => showFocused(tries - 1))
+            return
+        }
         const seen = view.current.worldBound
         scrollBy(scrollToShow((part.y - seen.y) / scale, part.height / scale, seen.height / scale, PEEK))
     }
     // The panel names the new part only once the event is over, so it is read on the next frame.
     const follow = () => {
         cancelAnimationFrame(showing.current)
-        showing.current = requestAnimationFrame(showFocused)
+        showing.current = requestAnimationFrame(() => showFocused())
     }
     // Also when the player goes from the mouse to the keys: the part pressed last may be half hidden.
     useEffect(() => {

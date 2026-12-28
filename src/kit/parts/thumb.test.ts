@@ -39,3 +39,9 @@ test("a scroll stops at both ends", () => {
     assert.equal(scrolledBy(580, 52, 400, 1000), 600)
     assert.equal(scrolledBy(100, 52, 400, 1000), 152)
 })
+
+test("a part with no place yet moves nothing", () => {
+    assert.equal(scrolledBy(0, scrollToShow(NaN, NaN, 757, 24), 757, 255), 0)
+    assert.equal(scrolledBy(120, NaN, 400, 1000), 120)
+    assert.equal(scrolledBy(120, 10, NaN, 1000), 120)
+})
