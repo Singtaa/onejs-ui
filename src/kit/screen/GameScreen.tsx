@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react"
 import { Portal, View, type NavigationEventData, type PointerEventData, type ViewStyle } from "onejs-react"
 import { focusElement, getFocusedElement, isSameElement, isWithin } from "../../foundation/focus"
 import { Appear, QUIET_CLASS, useArt } from "../art"
@@ -220,6 +220,21 @@ function PlacedTip({ anchor, window, where, children }: { anchor: any; window?: 
         const next = placeTip(from, size, screen, window?.worldBound ? screen.toUnits(window.worldBound) : null, where)
         setAt((now) => now !== null && now.x === next.x && now.y === next.y ? now : { ...next, side: next.x + size.width <= from.x ? "left" : "right" })
     }
+    // A window that is still opening moves, and its tip with it.
+    useEffect(() => {
+        if (!window) return
+        let frame = 0
+        let start = 0
+        const step = (time: number) => {
+            if (start === 0) start = time
+            place()
+            // One frame more than the opening takes, for its last step.
+            frame = time - start <= motion.window.ms ? requestAnimationFrame(step) : requestAnimationFrame(place)
+        }
+        frame = requestAnimationFrame(step)
+        return () => cancelAnimationFrame(frame)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
     return (
         <View ref={box} pickingMode="Ignore" onGeometryChanged={place} style={{ position: "absolute", left: at?.x ?? 0, top: at?.y ?? 0, visibility: at === null ? "hidden" : "visible" }}>
             <TipSide.Provider value={at?.side ?? "right"}>{at === null ? children : <Appear from={motion.tooltip} pickingMode="Ignore">{children}</Appear>}</TipSide.Provider>
